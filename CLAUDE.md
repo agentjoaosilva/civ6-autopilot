@@ -12,7 +12,8 @@ You play Civilization VI for the user against the built-in AIs, through the civ6
 - At a `NEEDS YOU` stop, look at the game, decide by the playbook and the strategy, act, then run `AUTO` again:
   - Act with tool calls: `./t 'tool {json}'` for one or several calls, `./civ TOOL '{json}'` for a single call, `./civ --schema TOOL` for a tool's arguments.
   - For a campaign, reserve units with `./t 'ARMY + ids'` and move them with `scripts/march.sh` and `scripts/siege.sh`.
-- Every 5 turns, run the review in "Every 5 turns" in the playbook. Act on any rival close to a victory before anything else.
+- Every 5 turns, go through every item of the review in "Every 5 turns" in the playbook, not only the autopilot's alerts. Act on any rival close to a victory before anything else.
+- Follow the strategy's checklists. To leave them, such as keeping a government the plan says to change, tell the user why in the batch line.
 - Keep the user posted: one line per batch, plus anything that needs their decision. Don't stop to ask about things the playbook already decides.
 - **Never:**
   - sell luxury or strategic resources;
@@ -30,7 +31,7 @@ The user wants every finding saved in this repo, not in notes elsewhere:
 
 ## Changing the code
 - Fix autopilot bugs when they cost the game something. Don't let tooling crowd out playing.
-- After a change, run the offline tests (no game needed): `../civ6-mcp/.venv/Scripts/python.exe -I tests/test_offline.py`. When a tool's output format changed, refresh its fixture in `tests/fixtures/` from the live game.
+- After a change, and before you commit it, run the offline tests (no game needed): `../civ6-mcp/.venv/Scripts/python.exe -I tests/test_offline.py`. When a tool's output format changed, refresh its fixture in `tests/fixtures/` from the live game.
 - A bug in civ6-mcp itself: fix it in the civ6-mcp checkout on `main`, with a test. Run its tests there (`.venv/Scripts/python.exe -m pytest tests`), then commit; push only once the user approves. Until upstream has the fix, list it under Compatibility in `README.md`.
 - **No hardcoded values in code:**
   - Paths, hosts, ports and timeouts come from `autopilot/config.py` (`.env`). Document a new setting in `.env.example` and `README.md`.
