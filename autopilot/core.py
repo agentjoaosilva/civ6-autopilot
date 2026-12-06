@@ -300,6 +300,25 @@ def neighbors(p):
             if (x, y) != p and hexdist(p, (x, y)) == 1]
 
 
+def hexline(a, b):
+    """Tiles on the straight line from a to b (cube lerp, rounded), both ends included."""
+    ca, cb = _cube(*a), _cube(*b)
+    n = hexdist(a, b)
+    out = []
+    for i in range(n + 1):
+        t = i / n if n else 0
+        f = [ca[k] + (cb[k] - ca[k]) * t + 1e-6 for k in range(3)]
+        r = [round(v) for v in f]
+        d = [abs(r[k] - f[k]) for k in range(3)]
+        if d[0] > d[1] and d[0] > d[2]:
+            r[0] = -r[1] - r[2]
+        elif d[1] > d[2]:
+            r[1] = -r[0] - r[2]
+        q, y = r[0], r[1]
+        out.append((q + (y - (y & 1)) // 2, y))
+    return out
+
+
 def pos(u):
     return u["x"], u["y"]
 

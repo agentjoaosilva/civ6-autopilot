@@ -17,7 +17,7 @@ TMP = tempfile.mkdtemp()
 os.environ.update(CIV6_ENV_FILE=os.path.join(TMP, "none.env"), CIV6_STRATEGY="trajan", CIV6_VAR_DIR=TMP,
                   CIV6_STRATEGY_DIR=os.path.join(ROOT, "strategies"))
 sys.path.insert(0, ROOT)
-from autopilot import (cities, civilians, client, config, core, endturn, gamedata, lua, parse, perf,  # noqa: E402
+from autopilot import (army, cities, civilians, client, config, core, endturn, gamedata, lua, parse, perf,  # noqa: E402
                        plan, research, review, turn, watch)
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
@@ -758,6 +758,38 @@ CANNED["lua:policy state"] = "CHANGE|285|false\nOBS|POLICY_GRANDE_ARMEE|true"
 research.do_policies()
 check("policies: on other turns it waits: no call, no warning",
       not [t for t, _ in CALLS if t == "set_policies"] and not R.warns, (CALLS, R.warns))
+
+# ================================================================ scouts and traders keep away from hostiles
+
+line = core.hexline((35, 36), (32, 30))
+check("hexline: ends included, each step one tile",
+      line[0] == (35, 36) and line[-1] == (32, 30) and all(core.hexdist(a, b) == 1 for a, b in zip(line, line[1:])), line)
+check("trade: a route past a barbarian camp is exposed", cities.route_exposed((35, 36), (35, 26), [(36, 31)]))
+check("trade: a route far from hostiles is safe", not cities.route_exposed((35, 36), (35, 26), [(42, 31)]))
+
+_saved = core.cities, core.units, core.camps
+core.cities = lambda: [{"id": 1, "name": "Rome", "x": 35, "y": 36}]
+reset(dry=True)
+scout = {"id": 7, "type": "UNIT_SCOUT", "name": "Scout", "x": 24, "y": 26, "mv": 3, "mmax": 3, "hp": 80,
+         "cs": 10, "rs": 0, "promo": False, "targets": []}
+army.do_military([scout], [{"type": "BARBARIAN_HORSEMAN", "x": 24, "y": 27, "hp": 100, "cs": 36, "owner": "Barbarian"}])
+check("scout: a hostile within 2 tiles sends it home, not exploring",
+      R.did == ["scout 7 flees -> (35, 36)"], R.did)
+reset(dry=True)
+army.do_military([scout], [])
+check("scout: with no hostile near it explores", R.did == ["scout 7 explores"], R.did)
+
+core.units = lambda: [{"id": 9, "x": 35, "y": 36}]
+core.camps = lambda: [(36, 31)]
+reset(dry=False)
+CANNED["get_trade_routes"] = "Trade Routes: 0/1 active\n  Trader (id:9) at (35,36) — needs trade_route"
+CANNED["get_trade_destinations"] = ("International:\n  Northtown at (35,26) Gold:6\n"
+                                    "  Westtown at (28,37) Gold:3\n")
+cities.do_traders([])
+sent = [a for t, a in CALLS if t == "unit_action"]
+check("trade: the richer route past a camp is skipped for a safe one",
+      [(a["target_x"], a["target_y"]) for a in sent] == [(28, 37)], sent)
+core.cities, core.units, core.camps = _saved
 
 # ================================================================ perf
 
