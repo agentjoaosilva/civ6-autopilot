@@ -199,6 +199,7 @@ Peace teleports every unit inside the other civ's borders back to our territory,
 ## Economy rules
 - **Spend gold above a reserve every turn.** The strategy sets the reserve by era (the autopilot keeps it and buys with the rest); set a war chest aside by hand before a war. Game 2 kept 500 to 3,600 gold in the bank most of the game while its science and army fell behind.
 - **Faith:** spend it. Patronize Great People with `patronize_great_person`, buy land units once the Grand Master's Chapel stands, and buy Builders and Settlers during a Monumentality Golden Age. Game 1 ended with about 5,800 faith unspent.
+- **Faith without a religion of our own** (user rule): build one Holy Site (Astrology) with a Shrine in a city whose majority is the religion we want, and buy that religion's Missionaries there with faith. Adopt a religion only if it can't hand a rival the Religious victory: choose an ally's or the weakest religion, never the one that leads `get_victory_progress`. Converting our cities away from the leading religion removes our civ from its count.
 - **Diplomatic Favor** buys World Congress votes: spend it against the leader for a Diplomatic victory (see Diplomacy). Game 2 sat on 400–500 Favor while a rival climbed to a Diplomatic victory.
 - Districts can't be bought with gold, except with Reyna's Contractor promotion in her city.
 - Change policy cards when a civic completes; changing them at any other time costs gold.
