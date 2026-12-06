@@ -9,6 +9,8 @@ danger = 2                  # rule 1: a builder or settler this close to a hosti
 [army]
 camp_range = 12             # rule 9: barbarian camps this close to one of our cities are hunted
 camp_group = 3              # rule 12: hunters gather 2 tiles out and attack together once this many are there
+swap_wounded_hp = 60         # a unit this hurt next to a city trades places with its healthy garrison of the same kind
+swap_healthy_hp = 90         # ... when the garrison has at least this much HP
 melee_min_hp = 30           # rule 13: a melee attack must leave the attacker this healthy
 # Army size: one unit per city (rule 10), plus up to `escorts` settler escorts (rule 2), plus more while
 # hostiles or barbarian camps are near. `t 'ARMY goal N'` raises it for a war.

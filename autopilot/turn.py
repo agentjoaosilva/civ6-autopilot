@@ -83,6 +83,8 @@ def plan_and_act():
         if core.wars() or threats:
             army.do_city_attacks()
         held = civilians.do_protect(units, threats, cities)
+        army.do_swaps([u for u in units if u["id"] not in set(R.mem.get("army", []))], cities)
+        units = core.units()
         army.do_military(units, threats)
     with perf.phase("governors"):
         city.do_envoys(ar)

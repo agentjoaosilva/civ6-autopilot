@@ -224,3 +224,33 @@ def do_standby(units, threats, cities, busy=()):
             if now_at(out) == t:
                 act("unit_action", {"unit_id": u["id"], "action": "fortify"}, f"{u['name']} {u['id']} fortifies {t}")
             break
+
+def do_swaps(units, cities, busy=()):
+    """User rule: a wounded unit next to a city whose garrison is a healthy unit of the same kind (ranged
+    or melee) trades places with it, so the wounded one heals inside and the fresh one holds the field
+    (an archer left wounded outside a city with a full-health archer in it was lost)."""
+    city_tiles = {pos(c) for c in cities}
+    mil = [u for u in units if gamedata.is_land(u["type"]) and (u["cs"] > 0 or u["rs"] > 0) and u["mv"] > 0
+           and u["id"] not in busy and not is_siege(u["type"]) and not is_civilian(u["type"])]
+    done = set()
+    for ct in city_tiles:
+        inside = [u for u in mil if pos(u) == ct and u["hp"] >= plan.SWAP_HEALTHY_HP and u["id"] not in done]
+        for g in inside:
+            hurt = sorted((u for u in mil if hexdist(pos(u), ct) == 1 and u["hp"] <= plan.SWAP_WOUNDED_HP
+                           and (u["rs"] > 0) == (g["rs"] > 0) and u["id"] not in done), key=lambda u: u["hp"])
+            if not hurt:
+                continue
+            w = hurt[0]
+            code = (f'local me=Game.GetLocalPlayer(); local g=UnitManager.GetUnit(me,{g["id"]}); '
+                    f'local t={{}}; t[UnitOperationTypes.PARAM_X]={w["x"]}; t[UnitOperationTypes.PARAM_Y]={w["y"]}; '
+                    f'if UnitManager.CanStartOperation(g, UnitOperationTypes.SWAP_UNITS, nil, t) then '
+                    f'UnitManager.RequestOperation(g, UnitOperationTypes.SWAP_UNITS, t); print("OK:SWAPPED") '
+                    f'else print("ERR:CANNOT_SWAP") end')
+            out = act("run_lua", {"code": code + ' print("---END---")', "context": "ingame"},
+                      f"swap {w['name']} {w['id']} ({w['hp']} HP) into {ct} for {g['name']} {g['id']}")
+            if "SWAPPED" in str(out) or out == "DRY":
+                done |= {g["id"], w["id"]}
+                act("unit_action", {"unit_id": w["id"], "action": "fortify"}, f"{w['name']} {w['id']} heals in {ct}",
+                    quiet=True)
+            break
+    return done

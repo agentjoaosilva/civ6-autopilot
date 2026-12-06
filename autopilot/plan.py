@@ -68,6 +68,8 @@ FIELDS = {
     "CAMP_RANGE": ("army", "camp_range", True),
     "CAMP_GROUP": ("army", "camp_group", True),
     "MELEE_MIN_HP": ("army", "melee_min_hp", True),
+    "SWAP_WOUNDED_HP": ("army", "swap_wounded_hp", True),
+    "SWAP_HEALTHY_HP": ("army", "swap_healthy_hp", True),
     "ESCORTS": ("army", "escorts", True),
     "EXTRA_WHEN_THREATENED": ("army", "extra_when_threatened", True),
     "EXTRA_WHEN_CAMPS_NEAR": ("army", "extra_when_camps_near", True),
