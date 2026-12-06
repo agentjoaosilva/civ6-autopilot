@@ -38,4 +38,5 @@ The user wants every finding saved in this repo, not in notes elsewhere:
   - In Lua, our player is `Game.GetLocalPlayer()`, never player 0.
 - `autopilot/__init__.py` has the module map. Lua runs in two contexts: `gamecore` reads the game; `ingame` drives the UI and has some reads gamecore lacks, such as diplomatic victory points.
 - Files use LF line endings, and `t`, `civ` and `scripts/*.sh` stay executable.
-- Never commit `.env`, `var/` or anything personal: the repo may be made public.
+- Never commit `.env`, `var/` or anything personal: the repo is public.
+- [CONTRIBUTING.md](CONTRIBUTING.md) repeats these rules for people: when one changes, change both.

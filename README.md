@@ -155,6 +155,7 @@ Upstream's own `main` also runs the autopilot, minus these changes: Great People
 | `PLAYBOOK.md` | User rules, tactics and lessons for every strategy. Read it first. |
 | `strategies/` | Strategy files (`<name>.toml` and `<name>.md`), `defaults.toml`, and the format in `README.md`. |
 | `CLAUDE.md` | Instructions for an AI agent playing with this repo. |
+| `CONTRIBUTING.md` | How to report a problem and send a change. |
 | `bridge.py` | The HTTP bridge to the civ-mcp server (`/call`, `/urgent`, `/perf`, `/tools`, `/schema`, `/shutdown`). |
 | `t`, `t.py` | The autopilot and batch runner. |
 | `civ`, `c.py` | One tool call. |
@@ -164,6 +165,9 @@ Upstream's own `main` also runs the autopilot, minus these changes: Great People
 | `var/` | Runtime files, not in git. |
 | `.env.example` | Every setting, documented. Copy it to `.env`. |
 | `LICENSE` | MIT. |
+
+## Contributing
+Bug reports, fixes, strategies and playbook lessons are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says where a problem belongs, how to report it and how to send a change.
 
 ## License and credits
 MIT: see [LICENSE](LICENSE).
