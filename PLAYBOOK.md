@@ -44,7 +44,7 @@ Numbers come from the live game database (Gathering Storm, all leader packs, UI-
 
 9. **Destroy barbarian camps.** Left alone, they keep spawning and will overwhelm you.
 10. **Every city center holds a combat unit, preferably ranged, and the city shoots every turn** at any enemy in range, barbarians included. A ranged unit in the city attacks every turn from safety; melee units stand next to the city.
-11. **Troops on standby stay grouped next to a city.** No idle units in open fields.
+11. **Troops on standby stay grouped next to a city.** No idle units in open fields. **Idle units are fortified**, in a city or beside it: the autopilot fortifies every full-move unit it gives no order to.
 12. **Fight in formations.** Units next to each other support each other: gather, then attack together, never one by one. Never lead with a strong unit alone, least of all in a siege, and never leave a strong unit idle.
 13. **Never suicide a unit for a kill.** Letting them attack you is often better: a fortified unit is very strong.
 14. **When one of our cities is attacked, kill the enemy's siege units first.** They do the most damage to walls and buildings.
