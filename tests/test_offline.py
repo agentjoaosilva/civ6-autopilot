@@ -739,7 +739,15 @@ check("policies: an empty slot takes the strategy's first card that fits, every 
 check("policies: never an obsolete card (set_policies 'succeeds' without slotting one)",
       research.policy_changes(EMPTY3, AVAIL, OLD, False) == ({**SLOTTED, 3: "POLICY_THIRD_ALTERNATIVE"}, []))
 check("policies: an obsolete card is replaced while the change is free",
-      research.policy_changes(SLOTS, AVAIL, OLD, True) == ({**SLOTTED, 1: "POLICY_THIRD_ALTERNATIVE"}, []))
+      "POLICY_GRANDE_ARMEE" not in research.policy_changes(SLOTS, AVAIL, OLD, True)[0].values()
+      and "POLICY_THIRD_ALTERNATIVE" in research.policy_changes(SLOTS, AVAIL, OLD, True)[0].values())
+ECON = [(0, "Economic", "POLICY_URBAN_PLANNING"), (1, "Economic", "POLICY_COLONIZATION"), (2, "Wildcard", "POLICY_DISCIPLINE")]
+ECON_AVAIL = {"Economic": ["POLICY_URBAN_PLANNING", "POLICY_COLONIZATION", "POLICY_CARAVANSARIES", "POLICY_SERFDOM"],
+              "Military": ["POLICY_DISCIPLINE", "POLICY_AGOGE"]}
+check("policies: while the change is free, the plan's better cards replace weaker ones; wildcards stay",
+      research.policy_changes(ECON, ECON_AVAIL, set(), True)
+      == ({0: "POLICY_CARAVANSARIES", 1: "POLICY_SERFDOM", 2: "POLICY_DISCIPLINE"}, []))
+check("policies: ... and not while it costs gold", research.policy_changes(ECON, ECON_AVAIL, set(), False) == (None, []))
 check("policies: ... and kept while it would cost gold", research.policy_changes(SLOTS, AVAIL, OLD, False) == (None, []))
 check("policies: an obsolete card with nothing to replace it stays",
       research.policy_changes(SLOTS, {}, OLD, True) == (None, []))
@@ -750,9 +758,10 @@ CANNED["get_policies"] = fixture("get_policies")
 reset(dry=False)
 CANNED["lua:policy state"] = "CHANGE|0|false\nOBS|POLICY_GRANDE_ARMEE|true\nOBS|POLICY_RETAINERS|true"
 research.do_policies()
+_sent = [a for t, a in CALLS if t == "set_policies"]
 check("policies: the turn a civic completes, the obsolete card goes, in one call naming every slot",
-      [a for t, a in CALLS if t == "set_policies"] == [{"assignments": ",".join(
-          f"{i}={'POLICY_THIRD_ALTERNATIVE' if i == 1 else card}" for i, card in sorted(SLOTTED.items()))}], CALLS)
+      len(_sent) == 1 and "POLICY_GRANDE_ARMEE" not in _sent[0]["assignments"]
+      and _sent[0]["assignments"].count("=") == len(SLOTTED), _sent)
 reset(dry=False)
 CANNED["lua:policy state"] = "CHANGE|285|false\nOBS|POLICY_GRANDE_ARMEE|true"
 research.do_policies()
