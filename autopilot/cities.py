@@ -52,6 +52,7 @@ def build_ctx(cities, units, threats, facts, ov, trade_free, left_tasks, n_build
         "n_ranged": sum(u["type"] in ranged for u in units),
         "mil_need": max(defense, int(R.mem.get("army_goal", 0))),
         "threat_pos": [pos(t) for t in threats],
+        "foreign_cities": core.foreign_cities(),
         "mil_queued": queued(gamedata.military()),
         "scout": any(u["type"] == "UNIT_SCOUT" for u in units) or queued("UNIT_SCOUT"),
         "capital": next((c["id"] for c in cities if "PALACE" in c["buildings"]), None),
@@ -97,6 +98,7 @@ CONDITIONS = {
     "housing_tight": lambda c, ctx: c["housing"] - c["pop"] <= 1,
     "behind": lambda c, ctx: ctx["behind"],
     "top_production": lambda c, ctx: c["id"] in ctx["top_prod"],
+    "frontier": lambda c, ctx: core.nearest_dist(pos(c), ctx.get("foreign_cities", [])) <= plan.FRONTIER_RADIUS,
 }
 
 

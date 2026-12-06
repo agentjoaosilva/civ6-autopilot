@@ -183,6 +183,14 @@ def enemies():
     return set(wars()) | {"Barbarian"}
 
 
+def foreign_cities():
+    """Tiles of every other major civ's cities (once per pass)."""
+    def fetch():
+        out = client.lua(lua.FOREIGN_CITIES, "foreign cities", locked=True)
+        return [(int(a), int(b)) for a, b in re.findall(r"FC\|(\d+)\|(\d+)", out)]
+    return _cached("foreign_cities", fetch)
+
+
 def formations():
     """{unit id: formation size} for our units (1 = alone)."""
     def fetch():

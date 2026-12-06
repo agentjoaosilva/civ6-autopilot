@@ -41,6 +41,7 @@ FIELDS = {
     "BUY_VALUE": ("cities", "buy_value", True),
     "WALLS_BUY_VALUE": ("cities", "walls_buy_value", True),
     "WALLS_THREAT_RADIUS": ("cities", "walls_threat_radius", True),
+    "FRONTIER_RADIUS": ("cities", "frontier_radius", True),
     "BEHIND_IN_TECHS": ("cities", "behind_in_techs", True),
     "TOP_PRODUCTION_CITIES": ("cities", "top_production_cities", True),
     "LOW_GOLD_INCOME": ("cities", "low_gold_income", True),
@@ -87,7 +88,7 @@ FIELDS = {
 # Conditions a build step may name in `when` (cities.CONDITIONS implements them).
 BUILD_CONDITIONS = ("always", "low_gold", "threatened", "short_of_army", "no_scout", "below_city_target",
                     "needs_builder", "free_trade_route", "capital", "unhappy", "housing_tight", "behind",
-                    "top_production")
+                    "top_production", "frontier")
 # Build items that are not game types: the best defender for the army's mix; a trailing * is a prefix.
 BUILD_SPECIAL = ("DEFENDERS",)
 # Governor placement rules (cities._post): largest:<DISTRICT> is the biggest city with that district.

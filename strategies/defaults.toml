@@ -21,6 +21,7 @@ extra_when_camps_near = 2
 
 [cities]
 walls_threat_radius = 4     # walls come first in a city with hostiles this close (and are bought there)
+frontier_radius = 7         # a city this close to another major civ's city is `frontier` (front-line builds)
 low_gold_income = 8         # gold per turn below this: Market and Commercial Hub first, if the build order says so
 top_production_cities = 3   # the cities a build step's `top_production` condition means
 max_settlers = 2            # settlers trained or waiting at once

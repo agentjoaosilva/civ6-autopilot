@@ -76,6 +76,7 @@ Dedications are named by the part after `COMMEMORATION_`: `INFRASTRUCTURE` (Monu
 | `behind_in_techs` | required | This many techs behind the leader, the condition `behind` holds. |
 | `build` | required | The build order (below). |
 | `walls_threat_radius` | 4 | Hostiles this close make a city `threatened`. |
+| `frontier_radius` | 7 | Another major civ's city this close makes a city `frontier`. |
 | `low_gold_income` | 8 | Gold per turn below this: `low_gold`. |
 | `top_production_cities` | 3 | How many cities `top_production` means. |
 | `max_settlers` | 2 | Settlers trained or waiting at once. |
@@ -94,6 +95,7 @@ An idle city takes the first item it can build from the steps whose condition ho
 | `always` | always |
 | `low_gold` | gold income is below `low_gold_income` |
 | `threatened` | a hostile unit is within `walls_threat_radius` of the city |
+| `frontier` | another major civ's city is within `frontier_radius` of the city |
 | `short_of_army` | the army is below its size goal (`[army]`, `t 'ARMY goal N'`) and no city is training a unit |
 | `no_scout` | we have no scout and no city is training one (one city takes it) |
 | `below_city_target` | cities plus settlers are below `target_cities`, the city has `min_pop_for_settler`, and fewer than `max_settlers` settlers exist |
