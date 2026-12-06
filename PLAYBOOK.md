@@ -231,6 +231,8 @@ Peace teleports every unit inside the other civ's borders back to our territory,
 - Walls in border cities and the capital before any war: a city without walls can't shoot, and ships can bleed even the capital.
 - When a stronger neighbor masses units, put walls in every city within 6 tiles and buy defenders. Never leave a weak ranged unit alone in a city without walls: a pop-12 city fell that way after the enemy sat beside it for a few turns.
 - Upgrade old units when gold allows. Pre-gunpowder archers barely scratch a Pike and Shot.
+- **A city within about 6 tiles of a stronger rival is a front-line city:** walls, two ranged defenders and a melee unit beside it, and Encampment production before the Hub. A pop-8 city 6 tiles from a rival's capital fell to Trebuchets, Pike and Shot and Archers while one Crossbowman held it. Once lost, a city next to their army can't be retaken an era behind. Losing one city costs more than the Hub it was building.
+- **Science decides the wars.** At 20 techs behind, a rival an era ahead (Cavalry, Field Cannon against our Men-at-Arms) took a city and raided the capital twice. Get Campuses in early (see the strategy's build order), and keep the war test's tier rule for defense too.
 - After a war, repair pillaged buildings and districts. They're listed under "Repairs" in `get_city_production`. Repair a district with `set_city_production(DISTRICT, name, x, y)` (about 1 turn), and a building by queuing it. The autopilot queues repairs first.
 - Tactics:
   - **Groups** (rule 12): units get support (+2 each) and flanking bonuses from adjacent friendly units. Gather 3+ next to the target, then attack together. The autopilot's camp hunt waits 2 tiles out until 3 hunters are there.
