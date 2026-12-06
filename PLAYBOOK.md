@@ -153,6 +153,8 @@ Make peace once the game allows it when:
 Peace teleports every unit inside the other civ's borders back to our territory, so finish captures before signing.
 
 ## Fighting a war
+- **Check the route before declaring.** City-state land and coastal water are closed without suzerainty or Open Borders, and a former enemy's land is closed after peace. A narrow route through either needs an Ambassador or envoys first, or a sea route. Embarked units are defenseless: land them all on one turn, outside the reach of the city and of its Encampment, which shoots like a city center (range 2) and blocks entry to its tile.
+- **Strategic upkeep:** from the Industrial era, units burn a resource each turn (Infantry and Artillery 1 Oil, Ironclads Coal). At zero stock, units lose up to 20 strength and can't heal, and units needing the resource can't be bought or upgraded. Before upgrading a line to Infantry, improve Oil (Oil Wells, Refining) and compare the per-turn income with the demand; a stockpile only buys a few turns.
 - **Mobilize before declaring** (user rule): march the whole army into formation at one staging point next to the target (siege, melee screen, ranged) before the declaration, so it strikes on the first turn of the war. Units converging on one place read as an attack coming, to the AI as well: the target reinforces, so keep the staging short and declare as soon as the army is in place.
 - **Objective:** an original capital counts toward a Domination victory. Take it first, then the civ's other cities (rule 16): a civ with no cities left is out of the game for good.
   - Never raze: razing adds grievances. Original capitals can't be razed anyway.
