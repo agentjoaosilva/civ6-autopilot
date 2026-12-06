@@ -143,13 +143,14 @@ Tested with civ6-mcp 1.1.11 (MCP SDK 2; the bridge also works with SDK 1), from 
 - [lmwilki/civ6-mcp#48](https://github.com/lmwilki/civ6-mcp/pull/48): faster tuner round trips, and an opt-in fast `end_turn` (`CIV_MCP_FAST_END_TURN`).
 - [lmwilki/civ6-mcp#49](https://github.com/lmwilki/civ6-mcp/pull/49): an optional streamable HTTP transport. The bridge doesn't need it; it's the upstream way to share one server between clients.
 
-Six smaller fixes aren't proposed yet:
+Seven smaller fixes aren't proposed yet:
 - The district advisor's budget of 20 calls per turn should reset when the turn changes. Without the fix it resets only in the server's own `end_turn`, so after `END` turns the autopilot may get no district tiles until a `SEND`.
 - A city's ranged attack is wrongly reported as already fired when the game lists no targets.
 - `unit_action attack` on an enemy city with no unit on its tile fails with `NO_ENEMY`, so siege units can't fire at an ungarrisoned city. The fix targets the city's walls and garrison.
 - After `respond_to_trade` answers an AI's deal, the leader screen can stay up with no session behind it, and the game won't end the turn. The fix closes that view (never a session), there and in `dismiss_popup`.
 - `assign_governor` can't post the Ambassador to a city-state: city ids repeat across players and it only searched our own cities. The fix adds an optional `owner_player_id`.
 - `propose_trade` accepted any counter-offer the AI sent back, even one that added our strategic resources, Favor and gold per turn to a plain Open Borders swap. The fix clears the working deal first and reports a counter that asks more of us as `COUNTERED`, accepting nothing.
+- `get_victory_progress` headed the science race with a fixed "50 VP" while the game's goal can be 25. The fix shows the game's own goal.
 
 Upstream's own `main` also runs the autopilot, minus these changes: Great People stay idle, round trips are slower, and the five bugs above remain.
 
