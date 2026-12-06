@@ -90,11 +90,11 @@ build = [
     { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },  # after builders and settlers: a Hub first starved both
     { when = "free_trade_route", items = ["UNIT_TRADER"] },
     { items = ["DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET"] },  # the core districts (population decides when the second fits)
+    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY"] },  # right after the Hub: lower, it never came up while 20 techs behind
     { when = "capital", items = ["DISTRICT_GOVERNMENT", "BUILDING_GOV_WIDE"] },  # Ancestral Hall
     { items = ["DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"] },
     { when = "unhappy", items = ["BUILDING_ARENA", "DISTRICT_ENTERTAINMENT_COMPLEX"] },
     { when = "housing_tight", items = ["DISTRICT_BATH", "DISTRICT_AQUEDUCT", "BUILDING_GRANARY", "BUILDING_SEWER", "DISTRICT_NEIGHBORHOOD"] },
-    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY"] },
     { items = ["BUILDING_BANK", "BUILDING_ARMORY", "BUILDING_STOCK_EXCHANGE", "BUILDING_MILITARY_ACADEMY"] },
     { when = "capital", items = ["BUILDING_GOV_FAITH", "BUILDING_GOV_MILITARY"] },  # Grand Master's Chapel, War Department
     { items = ["BUILDING_WORKSHOP", "BUILDING_FACTORY", "BUILDING_COAL_POWER_PLANT", "BUILDING_FOSSIL_FUEL_POWER_PLANT", "BUILDING_POWER_PLANT"] },
