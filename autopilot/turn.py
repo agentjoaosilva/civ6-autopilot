@@ -50,8 +50,11 @@ def stop_checks(cities, ar, info):
         low = n.lower()
         if "razed" in low:
             need(f"notification: {n}")
-        if n.strip().rstrip(".").lower() in ("defeated!", "- defeated!") or "you have been defeated" in low:
+        if "you have been defeated" in low:
             need(f"GAME OVER? notification: {n}")
+        elif n.strip().rstrip(".").lower() in ("defeated!", "- defeated!"):
+            # also sent when any civ or city-state is eliminated: our own end is caught by facts() below
+            warn(f"notification: {n} (a civ or city-state was eliminated)")
         if "emergency" in low and n not in seen:
             need(f"notification: {n} (read its terms: members fight us with bonuses)")
             seen[n] = turn
