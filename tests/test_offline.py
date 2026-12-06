@@ -124,12 +124,16 @@ check("victory: us and science", v["me"] == "Rome" and v["techs"]["Rome"] == 47 
 check("victory: diplomatic", v["dvp"] == {"Byzantium": 21, "Portugal": 16, "Norway": 13, "Rome": 3}
       and v["dvp_goal"] == 20, v["dvp"])
 check("victory: religion", v["religion"]["Byzantium"] == ("Orthodoxy", "Eastern Orthodoxy", 43), v["religion"])
+check("victory: the science goal comes from the rows, not the header's 50", v["space_goal"] == 25, v["space_goal"])
 
 # ================================================================ victory watch
 
 kinds = sorted((k, c) for k, c, _, _ in watch.standing(v, 242, 0))
 check("watch: alerts", kinds == [("dvp", "Byzantium"), ("dvp", "Portugal"), ("space", "Byzantium"),
                                  ("space", "Portugal"), ("tech", "Byzantium")], kinds)
+space = [m for k, c, _, m in watch.standing(v, 242, 0) if k == "space" and c == "Portugal"]
+check("watch: the space race alert shows the goal", space == ["Portugal is on the space race (0/25 VP, 4 spaceports)"],
+      space)
 check("watch: turn limit near", any(k == "turns" for k, *_ in watch.standing(v, 240, 250)))
 check("watch: unmet civs", ("unmet", "") in [(k, c) for k, c, _, _ in watch.standing(v, 242, 0, 1)])
 reset(mem={})

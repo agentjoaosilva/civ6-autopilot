@@ -312,7 +312,7 @@ def settle_sites(txt):
 
 def victory(txt):
     """get_victory_progress -> each civ's standing on every track; "me" is our civ's name."""
-    v = {"me": None, "techs": {}, "space": {}, "ports": {}, "dvp": {}, "dvp_goal": 20, "military": {},
+    v = {"me": None, "techs": {}, "space": {}, "space_goal": 0, "ports": {}, "dvp": {}, "dvp_goal": 20, "military": {},
          "capital": {}, "religion": {}, "score": {}}
     sec = None
     for line in txt.splitlines():
@@ -327,10 +327,12 @@ def victory(txt):
         line = line.rstrip().removesuffix("<--").rstrip()
         civ = None
         if sec == "SCIENCE":
-            m = re.match(r"^  (.+?): (\d+)/\d+ VP \| (\d+) techs \| (\d+) spaceport", line)
+            # the goal comes from the rows: it depends on game settings (25 in some games, 50 in others)
+            m = re.match(r"^  (.+?): (\d+)/(\d+) VP \| (\d+) techs \| (\d+) spaceport", line)
             if m:
                 civ = m.group(1)
-                v["space"][civ], v["techs"][civ], v["ports"][civ] = int(m.group(2)), int(m.group(3)), int(m.group(4))
+                v["space"][civ], v["techs"][civ], v["ports"][civ] = int(m.group(2)), int(m.group(4)), int(m.group(5))
+                v["space_goal"] = max(v["space_goal"], int(m.group(3)))
         elif sec == "DOMINATION":
             m = re.match(r"^  (.+?): (.+?) \| military (\d+)", line)
             if m:
