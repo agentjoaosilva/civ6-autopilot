@@ -15,17 +15,17 @@ Civ6 accepts one tuner connection at a time. The bridge holds it and serves it t
 
 ## Requirements
 - Civilization VI with Gathering Storm (Steam). Tested on Windows 11. civ6-mcp also supports macOS and Linux, but the autopilot hasn't been tried there.
-- [civ6-mcp](https://github.com/lmwilki/civ6-mcp), with Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+- civ6-mcp from the fork [agentjoaosilva/civ6-mcp](https://github.com/agentjoaosilva/civ6-mcp) (branch `main`), with Python 3.12+ and [uv](https://docs.astral.sh/uv/). The fork is upstream civ6-mcp plus fixes the autopilot needs that upstream hasn't merged yet (see [Compatibility](#compatibility)).
 - A POSIX shell for `./t`, `./civ` and `scripts/` (on Windows: Git Bash).
 
 ## Setup
 1. **Enable the Tuner in Civ6** and restart the game. On Windows, turn on "Tuner (disables achievements)" in the game options. On macOS and Linux, set `EnableTuner 1` in `AppOptions.txt`. civ6-mcp's README has the details and the recommended settings: Auto End Turn off, windowed mode.
-2. **Install civ6-mcp:**
+2. **Install civ6-mcp** from the fork:
    ```sh
-   git clone https://github.com/lmwilki/civ6-mcp.git
+   git clone https://github.com/agentjoaosilva/civ6-mcp.git
    cd civ6-mcp && uv sync
    ```
-   With a game loaded, `uv run python scripts/test_connection.py` checks the tuner connection.
+   With a game loaded, `uv run python scripts/test_connection.py` checks the tuner connection. To update civ6-mcp later, run `git pull && uv sync` there, then `scripts/bridge.sh restart` here.
 3. **Get this repo next to it** (`../civ6-mcp` is the default location):
    ```sh
    git clone https://github.com/agentjoaosilva/civ6-autopilot.git
@@ -138,14 +138,16 @@ When a tool's output format changes, the parser tests fail first. Refresh the fi
 - **The autopilot stops acting:** a tool's output format may have changed. Run the offline tests.
 
 ## Compatibility
-Tested with civ6-mcp 1.1.11 (MCP SDK 2; the bridge also works with SDK 1). These civ6-mcp changes help the autopilot and are proposed upstream:
+Tested with civ6-mcp 1.1.11 (MCP SDK 2; the bridge also works with SDK 1), from the `main` branch of the fork [agentjoaosilva/civ6-mcp](https://github.com/agentjoaosilva/civ6-mcp). That branch is upstream's `main` plus changes that help the autopilot. Three are proposed upstream:
 - [lmwilki/civ6-mcp#47](https://github.com/lmwilki/civ6-mcp/pull/47): a fix for `get_gp_advisor`. Without it the autopilot can't activate Great People.
 - [lmwilki/civ6-mcp#48](https://github.com/lmwilki/civ6-mcp/pull/48): faster tuner round trips, and an opt-in fast `end_turn` (`CIV_MCP_FAST_END_TURN`).
 - [lmwilki/civ6-mcp#49](https://github.com/lmwilki/civ6-mcp/pull/49): an optional streamable HTTP transport. The bridge doesn't need it; it's the upstream way to share one server between clients.
 
-Two smaller civ6-mcp fixes aren't upstream yet:
+Two smaller fixes aren't proposed yet:
 - The district advisor's budget of 20 calls per turn should reset when the turn changes. Without the fix it resets only in the server's own `end_turn`, so after `END` turns the autopilot may get no district tiles until a `SEND`.
 - A city's ranged attack is wrongly reported as already fired when the game lists no targets.
+
+Upstream's own `main` also runs the autopilot, minus these changes: Great People stay idle, round trips are slower, and the two bugs above remain.
 
 ## Layout
 | Path | What it is |

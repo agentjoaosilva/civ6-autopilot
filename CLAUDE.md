@@ -31,6 +31,7 @@ The user wants every finding saved in this repo, not in notes elsewhere:
 ## Changing the code
 - Fix autopilot bugs when they cost the game something. Don't let tooling crowd out playing.
 - After a change, run the offline tests (no game needed): `../civ6-mcp/.venv/Scripts/python.exe -I tests/test_offline.py`. When a tool's output format changed, refresh its fixture in `tests/fixtures/` from the live game.
+- A bug in civ6-mcp itself: fix it in the civ6-mcp checkout on `main`, with a test. Run its tests there (`.venv/Scripts/python.exe -m pytest tests`), then commit and push. Until upstream has the fix, list it under Compatibility in `README.md`.
 - **No hardcoded values in code:**
   - Paths, hosts, ports and timeouts come from `autopilot/config.py` (`.env`). Document a new setting in `.env.example` and `README.md`.
   - Plan choices (orders, thresholds, priorities) belong in the strategy files. A key a strategy may set must be listed in `plan.FIELDS` and in `strategies/README.md`.
