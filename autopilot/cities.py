@@ -388,14 +388,25 @@ def _yield_score(text):
     return sum(plan.TRADE_W[k] * float(n) for k, n in re.findall(r"(Food|Prod|Gold|Sci|Cul|Faith):(-?[\d.]+)", text))
 
 
-def do_traders():
-    """Start routes for idle traders, weighted toward gold. Returns (free route slots, idle traders left)."""
+def route_exposed(start, dest, dangers):
+    """A route whose straight line passes within plan.DANGER tiles of a barbarian or enemy unit or camp
+    gets plundered: one was lost a few tiles out of the capital, its first turn on the road."""
+    return any(core.nearest_dist(t, dangers) <= plan.DANGER for t in core.hexline(start, dest))
+
+
+def do_traders(threats=()):
+    """Start routes for idle traders, weighted toward gold, avoiding routes past hostiles or camps.
+    Returns (free route slots, idle traders left)."""
     (active, cap), idle = parse.trade_routes(client.call("get_trade_routes"))
     stuck = 0
+    dangers = [core.pos(t) for t in threats] + list(core.camps()) if idle else []
+    where = {u["id"]: core.pos(u) for u in core.units()} if idle else {}
     for uid in idle:
         best = None
         for domestic, name, x, y, rest in parse.trade_destinations(
                 client.call("get_trade_destinations", {"unit_id": uid})):
+            if uid in where and dangers and route_exposed(where[uid], (x, y), dangers):
+                continue
             origin, _, dest = rest.partition("-> dest:")
             score = (_yield_score(origin) + (_yield_score(dest) if domestic else 0)
                      + (plan.TRADE_QUEST_BONUS if "[QUEST]" in rest else 0))
@@ -403,7 +414,7 @@ def do_traders():
                 best = (score, name, x, y)
         if not best:
             stuck += 1
-            warn(f"trader {uid}: no destination")
+            warn(f"trader {uid}: no safe destination")
             continue
         out = act("unit_action", {"unit_id": uid, "action": "trade_route", "target_x": best[2], "target_y": best[3]},
                   f"trader {uid} -> {best[1]}")

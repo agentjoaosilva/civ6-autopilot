@@ -126,7 +126,7 @@ def plan_and_act():
     with perf.phase("builders"):
         left_tasks, n_builders = civilians.do_builders(units, civilians.remembered_hostiles(threats), held)
     with perf.phase("trade"):
-        trade_free, _ = city.do_traders()
+        trade_free, _ = city.do_traders(core.threats())
     with perf.phase("economy"):
         cities = core.cities()  # with a city founded this turn
         homes = [pos(c) for c in cities]

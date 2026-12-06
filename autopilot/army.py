@@ -29,12 +29,19 @@ def do_city_attacks():
 
 
 def do_military(units, threats):
-    """Scouts explore, promotions are taken, and units attack the enemies next to them: siege units
+    """Scouts explore (or fall back to the nearest city when a hostile is near: a scout can't fight), promotions are taken, and units attack the enemies next to them: siege units
     first (user rule 14), a ranged attack always, a melee attack only to finish a weak unit safely."""
     foes = {pos(t) for t in threats}
     form = core.formations() if any(u["type"] == "UNIT_SETTLER" for u in units) else {}
     do_captures(units, threats, form)
     for u in units:
+        if u["type"] == "UNIT_SCOUT" and foes and core.nearest_dist(pos(u), foes) <= plan.DANGER:
+            homes = [pos(c) for c in core.cities()]
+            if homes and u["mv"] > 0:
+                home = min(homes, key=lambda c: hexdist(pos(u), c))
+                act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": home[0], "target_y": home[1]},
+                    f"scout {u['id']} flees -> {home}")
+            continue
         if u["type"] == "UNIT_SCOUT" and u["mv"] >= u["mmax"]:
             act("unit_action", {"unit_id": u["id"], "action": "automate"}, f"scout {u['id']} explores")
         if u["promo"]:
