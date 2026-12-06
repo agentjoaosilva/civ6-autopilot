@@ -117,8 +117,10 @@ def melee_safe(u, x, y):
 def do_camps(units, threats, cities):
     """User rule: barbarian camps keep spawning raiders until destroyed, so spare units hunt the camps
     within CAMP_RANGE of our cities. They fight together (support and flanking bonuses): hunters gather
-    2 tiles out and attack once CAMP_GROUP of them are there. Each city keeps its strongest unit.
-    Returns the ids of the hunters."""
+    2 tiles out and attack once CAMP_GROUP of them are there. Each city keeps its garrison, a ranged unit
+    first (rule 10: a slinger sent hunting while warriors sat in the city was lost in the open). A camp
+    with fewer than CAMP_GROUP hunters in reach is left alone, so its units stay free as escorts (hunters
+    waiting for a group that never formed held two settlers for 10 turns). Returns the ids of the hunters."""
     city_tiles = {pos(c) for c in cities}
     camps = [c for c in core.camps() if core.nearest_dist(c, city_tiles) <= plan.CAMP_RANGE]
     if not camps:
@@ -129,7 +131,7 @@ def do_camps(units, threats, cities):
            and m["mv"] > 0 and m["hp"] >= 50]
     keep = set()
     for ct in city_tiles:
-        here = sorted((m for m in mil if pos(m) == ct), key=lambda m: -m["cs"])
+        here = sorted((m for m in mil if pos(m) == ct), key=lambda m: (m["rs"] == 0, -m["cs"]))
         if here:
             keep.add(here[0]["id"])
     hunters = {}
@@ -137,6 +139,7 @@ def do_camps(units, threats, cities):
         camp = min(camps, key=lambda c: hexdist(pos(m), c))
         if m["id"] not in keep and hexdist(pos(m), camp) <= plan.CAMP_RANGE + 4:
             hunters.setdefault(camp, []).append(m)
+    hunters = {c: g for c, g in hunters.items() if len(g) >= plan.CAMP_GROUP}
     used = set()
     for camp, group in hunters.items():
         ready = sum(1 for g in group if hexdist(pos(g), camp) <= 2)
