@@ -92,7 +92,7 @@ build = [
     { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },  # after builders and settlers: a Hub first starved both
     { when = "free_trade_route", items = ["UNIT_TRADER"] },
     { items = ["DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET"] },  # the core districts (population decides when the second fits)
-    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY"] },  # right after the Hub: lower, it never came up while 20 techs behind
+    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY", "BUILDING_RESEARCH_LAB"] },  # right after the Hub: lower, it never came up while 20 techs behind
     { when = "capital", items = ["DISTRICT_GOVERNMENT", "BUILDING_GOV_WIDE"] },  # Ancestral Hall
     { items = ["DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"] },
     { when = "unhappy", items = ["BUILDING_ARENA", "DISTRICT_ENTERTAINMENT_COMPLEX"] },
@@ -102,6 +102,12 @@ build = [
     { items = ["BUILDING_WORKSHOP", "BUILDING_FACTORY", "BUILDING_COAL_POWER_PLANT", "BUILDING_FOSSIL_FUEL_POWER_PLANT", "BUILDING_POWER_PLANT"] },
     { when = "top_production", items = ["DISTRICT_INDUSTRIAL_ZONE"] },
     { items = ["BUILDING_GRANARY", "BUILDING_WATER_MILL", "BUILDING_LIGHTHOUSE"] },
+    # every district's own buildings once the district stands: cities idled on filler projects with an
+    # Amphitheater, Food Market or Shrine available, because the order never named them
+    { items = ["BUILDING_UNIVERSITY", "BUILDING_RESEARCH_LAB", "BUILDING_AMPHITHEATER", "BUILDING_MUSEUM_ART",
+               "BUILDING_MUSEUM_ARTIFACT", "BUILDING_BROADCAST_CENTER", "BUILDING_FOOD_MARKET", "BUILDING_SHOPPING_MALL",
+               "BUILDING_SHIPYARD", "BUILDING_SEAPORT", "BUILDING_SHRINE", "BUILDING_TEMPLE", "BUILDING_ZOO",
+               "BUILDING_STADIUM", "BUILDING_AQUARIUM", "BUILDING_AQUATICS_CENTER", "BUILDING_FLOOD_BARRIER"] },
     { items = ["DISTRICT_HARBOR", "DISTRICT_CAMPUS", "BUILDING_LIBRARY", "DISTRICT_THEATER", "DISTRICT_DIPLOMATIC_QUARTER"] },  # never idle
     { items = ["PROJECT_ENHANCE_DISTRICT*"] },
     { items = ["BUILDING_WALLS", "UNIT_BUILDER"] },

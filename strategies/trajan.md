@@ -77,6 +77,8 @@ Other districts only when needed:
 - An Aerodrome in 1–2 front-line cities once we want bombers.
 - A Theater Square only to fix a lag in civics (see Mid game).
 
+Once a district stands, its own buildings come before filler projects (Amphitheater, Food Market, Shrine, Shipyard, Research Lab and so on): an order that never named them left cities idle on Research Grants with those buildings available.
+
 ## The gold engine
 **Trade routes.** The playbook lists every source of capacity and how routes pay. For this plan:
 - Every Hub with a Market is one more Trader, so the expected number of routes is about 1 + cities + wonders and Great Merchants.
