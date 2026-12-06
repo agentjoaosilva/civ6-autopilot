@@ -9,6 +9,24 @@ from .gamedata import is_civilian, is_siege
 
 # ---------------------------------------------------------------- context for the city phases
 
+
+def _free_sites():
+    """Settle sites left on the revealed map without a loyalty warning, from the global settle advisor
+    (cached for 5 turns): with none left, no settler is trained or bought (settlers were queued with
+    nowhere to go)."""
+    turn = core.turn()
+    cached = R.mem.get("free_sites")
+    if cached and turn - cached[0] < 5:
+        return cached[1]
+    try:
+        sites = parse.settle_sites(client.call("get_global_settle_advisor"))
+    except Exception as e:
+        warn(f"settle advisor: {e}")
+        return 1
+    n = sum(1 for _, _, rest in sites if "Loyalty" not in rest)
+    R.mem["free_sites"] = [turn, n]
+    return n
+
 def build_ctx(cities, units, threats, facts, ov, trade_free, left_tasks, n_builders, camps_near):
     """Numbers the build order and the purchases decide on."""
     def queued(prefix):
@@ -26,6 +44,7 @@ def build_ctx(cities, units, threats, facts, ov, trade_free, left_tasks, n_build
                         or (len(left_tasks) > 6 and n_builders < max(2, len(cities) // 2)),
         "builder_queued": queued("UNIT_BUILDER"),
         "n_cities": len(cities),
+        "free_sites": _free_sites() if len(cities) < plan.TARGET_CITIES else 0,
         "settlers": sum(u["type"] == "UNIT_SETTLER" for u in units) + sum(
             c["building"].startswith("UNIT_SETTLER") for c in cities),
         "n_mil": sum(u["cs"] > 0 and not is_civilian(u["type"]) for u in units),
@@ -67,6 +86,7 @@ CONDITIONS = {
     "short_of_army": lambda c, ctx: ctx["n_mil"] < ctx["mil_need"] and not ctx["mil_queued"],
     "no_scout": lambda c, ctx: not ctx["scout"],
     "below_city_target": lambda c, ctx: (ctx["n_cities"] + ctx["settlers"] < plan.TARGET_CITIES
+                                         and ctx["free_sites"] > ctx["settlers"]
                                          and c["pop"] >= plan.MIN_POP_FOR_SETTLER
                                          and ctx["settlers"] < plan.MAX_SETTLERS),
     "needs_builder": lambda c, ctx: ctx["builder_need"] and not ctx["builder_queued"],
@@ -187,7 +207,8 @@ def do_city_economy(cities, ctx):
     for want, flag, cond in (("UNIT_BUILDER", "builder_queued", ctx["builder_need"]),
                              ("UNIT_TRADER", "trader_queued", ctx["trade_free"] > 0),
                              ("UNIT_SETTLER", "settler_bought",
-                              ctx["settlers"] == 0 and ctx["n_cities"] < plan.TARGET_CITIES)):
+                              ctx["settlers"] == 0 and ctx["n_cities"] < plan.TARGET_CITIES
+                              and ctx["free_sites"] > 0)):
         if not cond or ctx[flag] or gold - reserve < ctx["min_buy"]:
             continue
         for c in sorted(cities, key=lambda c: -c["pop"]):
