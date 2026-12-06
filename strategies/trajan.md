@@ -141,7 +141,7 @@ Barbarians first: see "Early game" in the playbook.
 - [ ] Send delegations and open embassies. Declare friendship with every civ except the one we plan to attack first.
 - [ ] Classical Republic the turn Political Philosophy completes, or Oligarchy for the Legion war.
 - [ ] Pantheon: **City Patron Goddess** (+25% production toward each city's first district). Initiation Rites instead with many camps nearby (+50 faith per outpost cleared, and the unit heals). God of the Forge if the Legion war is planned.
-- [ ] Army: one defender per city plus two escorts, with ranged units in the city centers. Legions once an Iron mine is built.
+- [ ] Army: one defender per city plus two escorts, with Archers in the city centers. Legions once an Iron mine is built.
 - [ ] Improve sea resources with Fishing Boats; the autopilot queues them.
 
 **The Legion war**
@@ -151,8 +151,8 @@ Barbarians first: see "Early game" in the playbook.
 - Take the capital first, then the civ's other cities (rule 16). Then make peace and settle the land around them.
 
 **Tech order** (the autopilot's order)
-1. Mining, Bronze Working (Encampment, Barracks, Spearman; boost: kill 3 barbarians).
-2. Animal Husbandry, Archery (Archers for camps and city centers).
+1. Animal Husbandry, **Archery** first (user rule: Archers are the strongest early unit, clear camps and hold city centers for the rest of the game).
+2. Mining, Bronze Working (Encampment, Barracks, Spearman; boost: kill 3 barbarians).
 3. Pottery, Writing, **Currency** (Hub, Market; boost: make a trade route).
 4. **Iron Working** (Legion; boost: build an Iron mine).
 5. Masonry (walls, Battering Ram).

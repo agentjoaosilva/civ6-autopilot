@@ -92,7 +92,7 @@ A strategy file may add user rules that hold only for its plan.
 
 ## Early game: barbarians first
 Game 2's camps pinned its settlers for 15+ turns, captured two settlers and the scout, and held it to 2 cities through the Classical era. Camps left alone get the world era's units: later they sent Musketmen (55) against our Men-at-Arms (45).
-- Train two combat units before the first settler, and add Archers as soon as Archery allows: they clear camps and hold city centers (rule 10).
+- **Beeline Archery** (user rule) and train two combat units before the first settler, Archers as soon as Archery allows. Archers are very strong early: they clear camps, and later they sit in city centers and defend (rule 10). A Slinger start lost its slinger in the open and spent 30 turns on Warriors.
 - A barbarian scout that finds our city fetches a raiding party from its camp. Kill scouts near our borders before they get home.
 - Clear every camp within about 8 tiles of the capital with a group of 3 before settlers head that way (rules 9 and 12).
 - **Meet every civ.** Keep a scout exploring (the autopilot rebuilds a lost one), and after Cartography send a Caravel to find the civs across the ocean. A civ we haven't met is missing from `get_victory_progress`. Game 2 met the eventual winner only near the end, and never met one civ at all.

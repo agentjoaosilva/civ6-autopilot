@@ -14,10 +14,11 @@ planning = "Expand; Hub, Market, Encampment, Barracks in every city."
 
 [research]
 # The autopilot researches the cheapest available prerequisite of the first target not yet known
-# (prerequisites come from the game database). Bronze Working reveals Iron; Archery clears camps;
-# Currency starts the gold engine; Iron Working and Masonry make the Legion army.
+# (prerequisites come from the game database). Archery first (user rule): Archers clear camps and
+# hold city centers; Bronze Working reveals Iron; Currency starts the gold engine; Iron Working and
+# Masonry make the Legion army.
 techs = [
-    "TECH_BRONZE_WORKING", "TECH_ARCHERY", "TECH_CURRENCY", "TECH_IRON_WORKING", "TECH_MASONRY",
+    "TECH_ARCHERY", "TECH_BRONZE_WORKING", "TECH_CURRENCY", "TECH_IRON_WORKING", "TECH_MASONRY",
     "TECH_ENGINEERING", "TECH_CONSTRUCTION", "TECH_APPRENTICESHIP", "TECH_MACHINERY", "TECH_STIRRUPS",
     "TECH_MILITARY_ENGINEERING", "TECH_CASTLES", "TECH_EDUCATION", "TECH_BANKING", "TECH_GUNPOWDER",
     "TECH_METAL_CASTING", "TECH_MILITARY_SCIENCE", "TECH_ECONOMICS", "TECH_INDUSTRIALIZATION",
