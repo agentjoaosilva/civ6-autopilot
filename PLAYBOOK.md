@@ -44,7 +44,7 @@ Numbers come from the live game database (Gathering Storm, all leader packs, UI-
 
 9. **Destroy barbarian camps.** Left alone, they keep spawning and will overwhelm you.
 10. **Every city center holds a combat unit, preferably ranged, and the city shoots every turn** at any enemy in range, barbarians included. A ranged unit in the city attacks every turn from safety; melee units stand next to the city.
-11. **Troops on standby stay grouped next to a city.** No idle units in open fields.
+11. **Troops on standby stay grouped next to a city.** No idle units in open fields. **Idle units are fortified**, in a city or beside it: the autopilot fortifies every full-move unit it gives no order to.
 12. **Fight in formations.** Units next to each other support each other: gather, then attack together, never one by one. Never lead with a strong unit alone, least of all in a siege, and never leave a strong unit idle.
 13. **Never suicide a unit for a kill.** Letting them attack you is often better: a fortified unit is very strong.
 14. **When one of our cities is attacked, kill the enemy's siege units first.** They do the most damage to walls and buildings.
@@ -71,7 +71,8 @@ A strategy file may add user rules that hold only for its plan.
 ### Rule details
 - **Escorts:**
   - The escort must be a healthy melee unit, not a siege or campaign unit. A barbarian spearman once captured a settler escorted by a slinger.
-  - The escort must never attack: a ranged unit in a formation melee-attacks and drags the settler along.
+  - A ranged escort must never attack: in a formation it melee-attacks and drags the settler along.
+  - A melee escort may attack an **isolated** enemy next to it (user rule) when the odds are high: no other hostile within 2 tiles of the target, and the estimate leaves the escort with 70+ HP (`escort_strike_min_hp`). Otherwise it holds.
   - An escort that leaves the stack, to fight or to garrison, exposes the settler, and a lone settler next to barbarians is captured the same turn. Most lost civilians were lost this way.
   - A formation can't enter a city tile that already holds a military unit.
   - Link them with Lua in the ingame context: `UnitManager.RequestCommand(settler, UnitCommandTypes.ENTER_FORMATION, {PARAM_UNIT_PLAYER=me, PARAM_UNIT_ID=mil})`. Check with `u:GetFormationUnitCount()`.
@@ -79,6 +80,8 @@ A strategy file may add user rules that hold only for its plan.
   - Never empty a threatened city's tile. A city was razed the turn its only warrior moved out. Buy the defender in another city instead.
   - Coastal cities need walls early, because barbarian galleys raid.
   - A purchase can be blocked by a unit standing on the city tile: move that unit off first.
+  - **Ranged units inside the walls, melee beside them** (rule 10). Keep at least one ranged unit per city: the autopilot trains ranged units first until it has one per city, and walks a free ranged unit up to any city held by a melee unit. To fix one by hand, step the melee unit out and buy the ranged unit in the city. A game reached the Renaissance with melee units in 6 of 11 city centers.
+  - **Rotate the wounded** (user rule): a wounded unit next to a city whose garrison is a healthy unit of the same kind trades places with it, so it heals inside and the fresh unit holds the field. An archer left wounded outside a city with a full-health archer in it was lost. A ranged unit next to a city held by a melee unit swaps in as well, wounded or not (rule 10). The autopilot swaps at 60 HP or less (`swap_wounded_hp`).
 - **Builders:** a builder sent to farm next to barbarians was lost. Clear the nearest camps before improving outlying tiles, and build or buy defenders before civilians when barbarians are near. With no resource task left, builders improve the nearest bare tile we own (farm, mine, lumber mill).
 - **Captures:** kill a civilian's guard first, then step on it; never shoot it. Great Generals and other Great People can't be captured: a lone one can only be killed.
 - **Standby:** rule 10 keeps a unit in every city, so Retainers (+1 Amenity in garrisoned cities) is worth a slot until Mass Media makes it obsolete.
@@ -91,37 +94,56 @@ A strategy file may add user rules that hold only for its plan.
 
 ## Early game: barbarians first
 Game 2's camps pinned its settlers for 15+ turns, captured two settlers and the scout, and held it to 2 cities through the Classical era. Camps left alone get the world era's units: later they sent Musketmen (55) against our Men-at-Arms (45).
-- Train two combat units before the first settler, and add Archers as soon as Archery allows: they clear camps and hold city centers (rule 10).
+- **Beeline Archery** (user rule) and train two combat units before the first settler, Archers as soon as Archery allows. Archers are very strong early: they clear camps, and later they sit in city centers and defend (rule 10). A Slinger start lost its slinger in the open and spent 30 turns on Warriors.
 - A barbarian scout that finds our city fetches a raiding party from its camp. Kill scouts near our borders before they get home.
 - Clear every camp within about 8 tiles of the capital with a group of 3 before settlers head that way (rules 9 and 12).
 - **Meet every civ.** Keep a scout exploring (the autopilot rebuilds a lost one), and after Cartography send a Caravel to find the civs across the ocean. A civ we haven't met is missing from `get_victory_progress`. Game 2 met the eventual winner only near the end, and never met one civ at all.
 
+## Loyalty
+A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts its yields (a new city near a rival's capital made 0 production and 0 culture).
+- **Settle with loyalty in mind.** A small new city about 6 tiles from a rival's bigger capital, or far from our own cities, loses loyalty every turn. Avoid sites the settle advisor flags, and settle new cities close to our own.
+- **Fixes, fastest first:**
+  - Move a governor in: it counts at once, before it is established (+8).
+  - Garrison it, with Limitanei slotted (+2).
+  - Policy cards: Martial Law (+4 in garrisoned cities; a wildcard card, so a military slot refuses it) and Praetorium (+2 per governor). Together they cut a city near three big rival cities from -9 to -3 per turn.
+  - Amenities: improve the luxury next to it.
+  - Growth: fresh water or a Granary when housing stops it.
+- The autopilot stops when a city is 8 turns or fewer from flipping (`loyalty_turns`). Check loyalty in every review: `get_cities` shows `!! Loyalty`.
+
 ## Every 5 turns
 The autopilot's victory watch reads `get_victory_progress` every 5 turns and stops (NEEDS YOU) when a rival nears a win or a civ is still unmet. Then review by hand:
 - **Every rival on every track:** techs and spaceports, diplomatic victory points, religion, culture, and our tech gap. A rival close to any victory is the first problem to solve, before any weak neighbor:
-  - Science: war on it; take or pillage its spaceport cities; spies.
+  - Science: war on it; take or pillage its spaceport cities; spies. **Read the goal from the rows** (`science_vp/needed`): it depends on game settings and was 25, not 50. A rival went from 5 to 20 points in 5 turns and won the next turn, so any rival space VP is an emergency, not a trend to watch.
   - Diplomacy: B on its Diplomatic Victory resolution with all our Favor, every session; first place in Aid Requests ourselves; take its capital.
   - Religion: at war, military units can kill its religious units (Condemn Heretic); take its Holy City.
 - **Every civ met?** A civ we haven't met is missing from `get_victory_progress` and from the rankings. Explore until all are met.
 - **Watch for a runaway.** An AI that takes a neighbor's cities or a city-state snowballs: game 1's winner eliminated a neighbor and ended with 25 cities. Contain it early: join a war against it, ally with its victims, vote for emergencies against it.
 - `get_diplomacy`: military ratios, defensive pacts, grievances. Run the war test against the weakest neighbor. Re-declare expired friendships.
-- Gold and faith spent down to the reserve; Favor kept for votes. Every trade slot filled; no routes to the next target.
+- Gold and faith spent down to the reserve; Favor kept for votes. Late in the game the autopilot's buy list runs dry: buy by hand (naval units don't block a city tile held by a land unit; an oil-free unit adds military strength). A Great Scientist with a foreign-Campus ability needs Open Borders and a land path to that Campus: check both before it is born. Every trade slot filled; no routes to the next target.
 - Every city: the strategy's core districts queued or built? Any city not growing? Check its food and sea tiles. Any idle builder or settler?
 - Civics against techs, and our tech count against the leader's.
 - `get_policies`: empty or obsolete slots after new civics (rule 7).
-- Era score against the Golden Age threshold.
+- Era score against the Golden Age threshold, and every rival's age: a rival in a Dark Age is the next target (see the war test).
+- Loyalty in every city, above all new ones near a rival (see Loyalty).
 
 ## The war test: when to go hostile
 Declare war only when **all** of these hold, and once they do, go: AIs out-research us, so a later war is a harder war. Game 2's first target showed 0.1x our military for most of the game, but by the time we attacked it defended its capital with Line Infantry (65) against our Men-at-Arms (45).
 1. **Strength:** `get_diplomacy` shows the target at **0.5x our military or less**, counting its **defensive pact partners** together, since they join the war. No other civ that can reach us is above 1.0x. A civ at about 1.5x ours declares war on us.
 2. **Units, seen on the map:** look at the units around the target's cities, not only the ratio. Our main line must be a tier ahead (Knight against Spearman, Musketman against Pikeman, Infantry against Line Infantry) or level with Oligarchy or Fascism bonuses. Never go in more than about 10 strength behind, and then only with siege and a Great General. Bring 2 siege units for each walled city, or be suzerain of Akkad. Renaissance Walls (Siege Tactics) need Bombards or Artillery.
+   - **Walls come in tiers** (Ancient, Medieval, Renaissance): each adds 100 wall HP and +3 to the city's strength, so a fully walled city has 300-400 wall HP. Only siege units (Catapult, Trebuchet, Bombard, Artillery) hit walls at full strength; their number is the unit's Bombard strength, not a ranged one. Ranged units (Archers, Crossbows, Field Cannon) barely scratch walls: a Crossbow did 1 damage.
+   - **Compare siege strength with the city's defense** before declaring (the city center district's `GetDefenseStrength()`, ingame). Bombards (55) against a 76-defense city did about 15 wall damage a shot, so 400 walls would take 25+ shots. Wait for siege at or above the city's defense (Artillery, 80) or don't besiege it.
+   - **A city's defense follows its owner's best unit**, so it rises the turn the owner fields a new tier: one city went from 76 to 91 in a single turn, cancelling our new Artillery. Re-read it the turn the army steps into range, and compare every rival's cities (all of them in one Lua loop) to pick the softest target: they differ by up to 40 between civs.
+   - **Siege can't move and fire on the same turn**, so it spends one turn in range before its first shot. A lone Artillery placed two tiles from the city was killed before it fired. Step in only beside a screen of melee units, and with targets in the fog, expect losses.
 3. **Gold:** a war chest of at least the price of 4 units, income still at least +20 per turn after war upkeep, and Traders already moved off routes to the target.
 4. **Home is safe:** walls in every city within 6 tiles of the target, a garrison in each, Victor in the front-line city, no barbarian threat.
 5. **Casus belli:** never a Surprise War (+50% grievances, and a warmonger penalty with every civ).
    - At least a Formal War: denounce the target, wait until `get_diplomacy` offers Formal War, and **declare before the denouncement expires**. Once it has expired, the Formal War declaration fails without an error and only a Surprise War is left. Check the result: `Players[Game.GetLocalPlayer()]:GetDiplomacy():IsAtWarWith(id)`.
+   - **`get_diplomacy` lists only "Declare War" and hides the casus belli.** Ask the game (ingame context): `Players[me]:GetDiplomacy():IsDiplomaticActionValid("DIPLOACTION_DECLARE_RECONQUEST_WAR", id, true)`, and the same for FORMAL, COLONIAL, TERRITORIAL, GOLDEN_AGE, LIBERATION and so on. The result's FailureReasons say what is missing. A Reconquest War against a civ holding one of our former cities was valid while the tool showed nothing.
    - Better when available: Golden Age War (To Arms!), Colonial (target two eras behind, half grievances), Territorial (Mobilization, 25% fewer), Ideological (Ideology, half), Retribution (broken promise, half), and Protectorate, Reconquest or Liberation (no grievances for those cities).
 6. **Not a friend or ally:** don't declare friendship with the next target. Attacking a friend or ally can trigger a Betrayal emergency.
 7. **Reachable:** the target's original capital is within about 10 tiles of a staging city with an Encampment, or we have the navy to land there.
+
+**Timing: strike a rival in a Dark Age** (user rule). Its cities lose loyalty and are easier to flip or hold once taken, all the more against our own Golden Age. At each new era, read every rival's age in the ingame context: `Game.GetEras():HasDarkAge(pid)` / `HasGoldenAge(pid)`. A war target entering a Dark Age moves the war forward, and the next target is the rival in a Dark Age.
 
 Make peace once the game allows it when:
 - a second civ declares war on us,
@@ -132,6 +154,9 @@ Make peace once the game allows it when:
 Peace teleports every unit inside the other civ's borders back to our territory, so finish captures before signing.
 
 ## Fighting a war
+- **Check the route before declaring.** City-state land and coastal water are closed without suzerainty or Open Borders, and a former enemy's land is closed after peace. A narrow route through either needs an Ambassador or envoys first, or a sea route. Embarked units are defenseless: land them all on one turn, outside the reach of the city and of its Encampment, which shoots like a city center (range 2) and blocks entry to its tile.
+- **Strategic upkeep:** from the Industrial era, units burn a resource each turn (Infantry and Artillery 1 Oil, Ironclads Coal). At zero stock, units lose up to 20 strength and can't heal, and units needing the resource can't be bought or upgraded. Before upgrading a line to Infantry, improve Oil (Oil Wells, Refining) and compare the per-turn income with the demand; a stockpile only buys a few turns. Don't disband short-supplied units to balance the books (user rule): they still count toward military strength and score.
+- **Mobilize before declaring** (user rule): march the whole army into formation at one staging point next to the target (siege, melee screen, ranged) before the declaration, so it strikes on the first turn of the war. Units converging on one place read as an attack coming, to the AI as well: the target reinforces, so keep the staging short and declare as soon as the army is in place.
 - **Objective:** an original capital counts toward a Domination victory. Take it first, then the civ's other cities (rule 16): a civ with no cities left is out of the game for good.
   - Never raze: razing adds grievances. Original capitals can't be razed anyway.
   - Leave city-states alone unless one blocks the way to a capital: capturing one can trigger a City-State emergency, and we lose our envoys there.
@@ -183,6 +208,7 @@ Peace teleports every unit inside the other civ's borders back to our territory,
 ## Economy rules
 - **Spend gold above a reserve every turn.** The strategy sets the reserve by era (the autopilot keeps it and buys with the rest); set a war chest aside by hand before a war. Game 2 kept 500 to 3,600 gold in the bank most of the game while its science and army fell behind.
 - **Faith:** spend it. Patronize Great People with `patronize_great_person`, buy land units once the Grand Master's Chapel stands, and buy Builders and Settlers during a Monumentality Golden Age. Game 1 ended with about 5,800 faith unspent.
+- **Faith without a religion of our own** (user rule): build one Holy Site (Astrology) with a Shrine in a city whose majority is the religion we want, and buy that religion's Missionaries there with faith. Adopt a religion only if it can't hand a rival the Religious victory: choose an ally's or the weakest religion, never the one that leads `get_victory_progress`. Converting our cities away from the leading religion removes our civ from its count.
 - **Diplomatic Favor** buys World Congress votes: spend it against the leader for a Diplomatic victory (see Diplomacy). Game 2 sat on 400–500 Favor while a rival climbed to a Diplomatic victory.
 - Districts can't be bought with gold, except with Reyna's Contractor promotion in her city.
 - Change policy cards when a civic completes; changing them at any other time costs gold.
@@ -216,6 +242,8 @@ Peace teleports every unit inside the other civ's borders back to our territory,
 - Walls in border cities and the capital before any war: a city without walls can't shoot, and ships can bleed even the capital.
 - When a stronger neighbor masses units, put walls in every city within 6 tiles and buy defenders. Never leave a weak ranged unit alone in a city without walls: a pop-12 city fell that way after the enemy sat beside it for a few turns.
 - Upgrade old units when gold allows. Pre-gunpowder archers barely scratch a Pike and Shot.
+- **A city within about 6 tiles of a stronger rival is a front-line city:** walls, two ranged defenders and a melee unit beside it, and the Encampment and Barracks before the Hub (user rule): the Encampment makes its own ranged attack, a second shot beside the city's. The autopilot does this in `frontier` cities (another civ's city within `frontier_radius`). A pop-8 city 6 tiles from a rival's capital fell to Trebuchets, Pike and Shot and Archers while one Crossbowman held it. Once lost, a city next to their army can't be retaken an era behind. Losing one city costs more than the Hub it was building.
+- **Science decides the wars.** At 20 techs behind, a rival an era ahead (Cavalry, Field Cannon against our Men-at-Arms) took a city and raided the capital twice. Get Campuses in early (see the strategy's build order), and keep the war test's tier rule for defense too.
 - After a war, repair pillaged buildings and districts. They're listed under "Repairs" in `get_city_production`. Repair a district with `set_city_production(DISTRICT, name, x, y)` (about 1 turn), and a building by queuing it. The autopilot queues repairs first.
 - Tactics:
   - **Groups** (rule 12): units get support (+2 each) and flanking bonuses from adjacent friendly units. Gather 3+ next to the target, then attack together. The autopilot's camp hunt waits 2 tiles out until 3 hunters are there.
@@ -231,7 +259,10 @@ Peace teleports every unit inside the other civ's borders back to our territory,
 ## Diplomacy and the World Congress
 - Declare friendship with every civ that accepts, except the next war target. It's the cheapest defense, and even far stronger AIs accept. Friendships expire: re-declare when `get_diplomacy` offers it again.
 - Answer greetings positively. Refuse requests for luxuries (rule 5).
+- **Alliances** (user rule): an ally joins our wars. When a war looks likely (a neighbor at 1.3x+ our military, units massing on the border, a denouncement), ally with someone first. It needs Diplomatic Service and a declared friendship: keep friendships with the likely allies alive so the alliance is ready, and use `form_alliance` (a Military alliance for defense, a Research alliance while behind in techs).
 - `get_diplomacy` lists defensive pacts. Attacking one civ brings its pact partners into the war.
+- `propose_trade` sends can differ from their test: the AI may answer with a bigger counter-offer. An unpatched tool accepted one that added strategic resources, Favor and gold per turn to an Open Borders swap. The patched tool returns `COUNTERED` and accepts nothing; read the terms, then send exactly what you accept. Its ACCEPTED/REJECTED and terms can be the previous call's reply, because the AI decides on the proposal itself: after a series of trades, check resources and gold in the game. Four lump-sum luxury buys reported as rejected went through.
+- Three AI turns hung in turns where we had sent deals, twice with the trade partner and once with a civ we never traded with. Keep deals few; when an AI's turn runs past 2 minutes with no session open, the user reloads, and the reload rolls back that turn's deals and policy changes.
 - AI deal replies: `propose_trade` may come back REJECTED, then the AI re-offers the same deal during the end turn ("more to my liking"). Accept it with `respond_to_trade`.
 - **Diplomatic victory: 20 points wins** (the goal in `get_victory_progress`). Points come from the Diplomatic Victory resolution (A gives a civ +2, B takes 2), first place in Aid Requests and other scored competitions (+1 or +2), and a few wonders and late techs (Statue of Liberty +4, Mahabodhi Temple +2, Potala Palace +1, Seasteads and Global Warming Mitigation +1 each). When a rival comes within about 6 points, vote B on it with all the Favor we have, every session, and plan to take its capital.
 - Regular sessions: vote on every resolution. Resolutions that target a player are voted on us; the strategy names the resolutions where it wants B (`[congress]` in its `.toml`).

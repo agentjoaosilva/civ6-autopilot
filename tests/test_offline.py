@@ -316,9 +316,10 @@ names = ["DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET", "DISTRICT_ENCAMPMENT", "B
          "DISTRICT_GOVERNMENT", "BUILDING_MONUMENT", "UNIT_SETTLER", "UNIT_ROMAN_LEGION", "UNIT_ARCHER", "DISTRICT_THEATER",
          "BUILDING_WALLS"]
 o = order(CITIES[0], names, n_cities=12)
-check("production: capital core order", o[:6] == ["BUILDING_MONUMENT", "DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET",
-                                               "DISTRICT_GOVERNMENT", "DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"], o)
-check("production: Campus right after the core in a top-production city", o[6] == "DISTRICT_CAMPUS", o)
+check("production: capital core order", o[:7] == ["BUILDING_MONUMENT", "DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET",
+                                               "DISTRICT_CAMPUS", "DISTRICT_GOVERNMENT", "DISTRICT_ENCAMPMENT",
+                                               "BUILDING_BARRACKS"], o)
+check("production: Campus right after the Hub in a top-production city", o[3] == "DISTRICT_CAMPUS", o)
 more = names + ["BUILDING_BANK", "BUILDING_WORKSHOP"]
 o = order(CITIES[1], more, n_cities=12, top_prod={1})
 check("production: a small city builds its Campus late", o.index("DISTRICT_CAMPUS") > o.index("BUILDING_WORKSHOP"), o)
@@ -335,6 +336,8 @@ check("production: walls first with hostiles within 4 tiles", o[0] == "BUILDING_
 o = order(CITIES[2], names)
 check("production: no Government Plaza outside the capital", "DISTRICT_GOVERNMENT" not in o, o)
 check("production: settler before the core when below target", o.index("UNIT_SETTLER") < o.index("DISTRICT_COMMERCIAL_HUB"), o)
+o = order(CITIES[1], names, foreign_cities=[(CITIES[1]["x"], CITIES[1]["y"] + 3)])
+check("production: a frontier city builds its Encampment before the Hub", o.index("DISTRICT_ENCAMPMENT") < o.index("DISTRICT_COMMERCIAL_HUB"), o)
 o = order(CITIES[2], names, free_sites=0)
 check("production: no settler with no site left", "UNIT_SETTLER" not in o[:3], o)
 o = order(CITIES[1], names + ["REPAIR:DISTRICT_CAMPUS", "PROJECT_ENHANCE_DISTRICT_CAMPUS", "UNIT_SCOUT"], scout=False)

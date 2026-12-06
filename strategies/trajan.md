@@ -77,6 +77,8 @@ Other districts only when needed:
 - An Aerodrome in 1–2 front-line cities once we want bombers.
 - A Theater Square only to fix a lag in civics (see Mid game).
 
+Once a district stands, its own buildings come before filler projects (Amphitheater, Food Market, Shrine, Shipyard, Research Lab and so on): an order that never named them left cities idle on Research Grants with those buildings available.
+
 ## The gold engine
 **Trade routes.** The playbook lists every source of capacity and how routes pay. For this plan:
 - Every Hub with a Market is one more Trader, so the expected number of routes is about 1 + cities + wonders and Great Merchants.
@@ -141,7 +143,7 @@ Barbarians first: see "Early game" in the playbook.
 - [ ] Send delegations and open embassies. Declare friendship with every civ except the one we plan to attack first.
 - [ ] Classical Republic the turn Political Philosophy completes, or Oligarchy for the Legion war.
 - [ ] Pantheon: **City Patron Goddess** (+25% production toward each city's first district). Initiation Rites instead with many camps nearby (+50 faith per outpost cleared, and the unit heals). God of the Forge if the Legion war is planned.
-- [ ] Army: one defender per city plus two escorts, with ranged units in the city centers. Legions once an Iron mine is built.
+- [ ] Army: one defender per city plus two escorts, with Archers in the city centers. Legions once an Iron mine is built.
 - [ ] Improve sea resources with Fishing Boats; the autopilot queues them.
 
 **The Legion war**
@@ -151,14 +153,15 @@ Barbarians first: see "Early game" in the playbook.
 - Take the capital first, then the civ's other cities (rule 16). Then make peace and settle the land around them.
 
 **Tech order** (the autopilot's order)
-1. Mining, Bronze Working (Encampment, Barracks, Spearman; boost: kill 3 barbarians).
-2. Animal Husbandry, Archery (Archers for camps and city centers).
+1. Animal Husbandry, **Archery** first (user rule: Archers are the strongest early unit, clear camps and hold city centers for the rest of the game).
+2. Mining, Bronze Working (Encampment, Barracks, Spearman; boost: kill 3 barbarians).
 3. Pottery, Writing, **Currency** (Hub, Market; boost: make a trade route).
 4. **Iron Working** (Legion; boost: build an Iron mine).
 5. Masonry (walls, Battering Ram).
 6. The Wheel, Engineering (Bath, Catapult; boost: build Ancient Walls).
 7. Horseback Riding, Construction (Terracotta Army).
-- On a coastal start, add Sailing, Celestial Navigation (Harbor) and Shipbuilding (Colossus). Cartography (Caravel) to explore the oceans.
+- Sailing comes right after Iron Working: without it the autopilot's Fishing Boats can't be built, and a game reached the Renaissance without it. On a coastal start, add Celestial Navigation (Harbor) and Shipbuilding (Colossus).
+- Cartography (Caravel) follows Stirrups in the Medieval era: two civs stayed unmet past the halfway point without a ship.
 
 **Civic order.** This is the Feudalism beeline (this plan's user rule); Foreign Trade and Political Philosophy are on its path.
 1. Code of Laws, **Foreign Trade** (Trader, +1 route, Caravansaries), Craftsmanship.
@@ -227,7 +230,7 @@ Barbarians first: see "Early game" in the playbook.
 - [ ] Big Ben in a river city whose Hub has a Bank. Finish it with a full treasury.
 - [ ] Corps (Nationalism), then Armies (Mobilization), trained in Military Academy cities.
 - [ ] Take every remaining original capital, one civ at a time, by about T220. Make peace between wars if needed.
-- [ ] Fascism the turn Totalitarianism completes.
+- [ ] Fascism the turn Totalitarianism completes, even at peace. Staying in Merchant Republic for its gold delayed the switch for many turns. Peace is when the army must be built and upgraded, and Fascism's +5 strength, 4 military slots, Levée en Masse and Force Modernization serve exactly that.
 - [ ] Keep income positive under war upkeep: Levée en Masse, Third Alternative, Ecommerce.
 
 **Tech order**
@@ -281,7 +284,7 @@ Dedication order for this plan (the mechanics are in the playbook):
 - **Policies:** an empty slot gets the first card that fits from the plan's list: in economic slots the trade route card, then Serfdom, then the Hub cards; in military slots the gold, upkeep and unit production cards.
 - **Dedications:** Monumentality, then Reform the Coinage. Monumentality stays in the Renaissance while half the cities still lack a Hub or an Encampment; To Arms! comes first while at war.
 - **Builds:**
-  - First: repairs, Market and Hub while income is low, walls under threat, defenders, a scout (rebuilt if lost), settlers up to 12 cities, a Monument, builders, traders.
+  - First: repairs, walls under threat, defenders, builders, a scout (rebuilt if lost), settlers up to 12 cities, a Monument, then Market and Hub while income is low, traders. A Hub ahead of builders once left every resource, Iron included, unimproved for 50 turns: a new city makes 1–3 production, so its Hub takes 30–50 turns.
   - Then the core: Hub, Market, Encampment, Barracks, plus the Government Plaza and Ancestral Hall in the capital.
   - Then amenities and housing (Bath first), Bank, Armory, Stock Exchange, Military Academy, and the Grand Master's Chapel and War Department in the capital.
   - 3 or more techs behind the leader, every city builds a Campus, Library and University.
@@ -302,4 +305,5 @@ Dedication order for this plan (the mechanics are in the playbook):
 ## Past games
 - **Game 1** (Trajan, Prince, Standard speed, aiming for Science): lost to an AI Technology victory shortly before the turn limit, and finished last in score. The winner had eliminated a neighbor and taken a city-state, ending with 25 cities to our 8.
 - **Game 2** (Trajan, Prince, Online speed, aiming for Domination): lost to an AI Diplomatic victory (21 of 20 points) about 30 turns before the turn limit, holding 2 of the 6 original capitals. Barbarians held us to 2 cities for the first quarter of the game and 6 at the halfway point; we finished 24+ techs behind the winner, kept gold in the bank instead of spending it, started the first war in the Modern era, and met the winner only near the end.
+- **Game 3** (Trajan, Prince, Online speed, aiming for Domination): lost to an AI Science victory about 6 turns before the turn limit; we finished 5th of 6 in score with 10 cities, 22 techs behind the winner. One city taken early was lost again, and two later wars ended in peace without a capture: our siege (Bombards, then Artillery) stayed below the defense of cities whose owners fielded newer units, and two Oil Wells could not fuel the Industrial army, so it fought at -20. Gold piled up past 3,000 and faith past 4,000 with little left to buy, and Fascism came many turns after it unlocked.
 - Their lessons are folded into this file and the playbook.

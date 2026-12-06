@@ -14,11 +14,13 @@ planning = "Expand; Hub, Market, Encampment, Barracks in every city."
 
 [research]
 # The autopilot researches the cheapest available prerequisite of the first target not yet known
-# (prerequisites come from the game database). Bronze Working reveals Iron; Archery clears camps;
-# Currency starts the gold engine; Iron Working and Masonry make the Legion army.
+# (prerequisites come from the game database). Archery first (user rule): Archers clear camps and
+# hold city centers; Bronze Working reveals Iron; Currency starts the gold engine; Iron Working and
+# Masonry make the Legion army. Sailing allows Fishing Boats (a game ended Medieval without it);
+# Cartography sends a Caravel to meet the civs overseas.
 techs = [
-    "TECH_BRONZE_WORKING", "TECH_ARCHERY", "TECH_CURRENCY", "TECH_IRON_WORKING", "TECH_MASONRY",
-    "TECH_ENGINEERING", "TECH_CONSTRUCTION", "TECH_APPRENTICESHIP", "TECH_MACHINERY", "TECH_STIRRUPS",
+    "TECH_ARCHERY", "TECH_BRONZE_WORKING", "TECH_CURRENCY", "TECH_IRON_WORKING", "TECH_SAILING", "TECH_MASONRY",
+    "TECH_ENGINEERING", "TECH_CONSTRUCTION", "TECH_APPRENTICESHIP", "TECH_MACHINERY", "TECH_STIRRUPS", "TECH_CARTOGRAPHY",
     "TECH_MILITARY_ENGINEERING", "TECH_CASTLES", "TECH_EDUCATION", "TECH_BANKING", "TECH_GUNPOWDER",
     "TECH_METAL_CASTING", "TECH_MILITARY_SCIENCE", "TECH_ECONOMICS", "TECH_INDUSTRIALIZATION",
     "TECH_STEEL", "TECH_REPLACEABLE_PARTS", "TECH_COMBUSTION", "TECH_ADVANCED_FLIGHT",
@@ -45,6 +47,8 @@ unlocks = [
 # Empty policy slots are refilled every turn (rule 7) with the first card here that fits.
 policies = [
     "POLICY_ECOMMERCE", "POLICY_TRIANGULAR_TRADE", "POLICY_CARAVANSARIES",
+    # loyalty and amenities before gold: a city near big rival cities, short of luxuries, nearly flipped
+    "POLICY_RETAINERS", "POLICY_MARTIAL_LAW", "POLICY_PRAETORIUM",
     "POLICY_THIRD_ALTERNATIVE", "POLICY_LEVEE_EN_MASSE", "POLICY_MILITARY_FIRST", "POLICY_GRANDE_ARMEE",
     "POLICY_PROFESSIONAL_ARMY", "POLICY_FEUDAL_CONTRACT", "POLICY_AGOGE", "POLICY_MILITARY_RESEARCH",
     "POLICY_SERFDOM", "POLICY_PUBLIC_WORKS", "POLICY_ECONOMIC_UNION", "POLICY_TOWN_CHARTERS",
@@ -52,7 +56,7 @@ policies = [
     "POLICY_RAJ", "POLICY_MERCHANT_CONFEDERATION", "POLICY_CHARISMATIC_LEADER", "POLICY_DIPLOMATIC_LEAGUE",
     "POLICY_GOV_OLIGARCHY", "POLICY_GOV_MERCHANT_REPUBLIC", "POLICY_TRAVELING_MERCHANTS",
     "POLICY_LAISSEZ_FAIRE", "POLICY_GOV_CLASSICAL_REPUBLIC",
-    "POLICY_VETERANCY", "POLICY_CONSCRIPTION", "POLICY_RETAINERS", "POLICY_DISCIPLINE",
+    "POLICY_VETERANCY", "POLICY_CONSCRIPTION", "POLICY_DISCIPLINE",
     "POLICY_COLONIZATION", "POLICY_URBAN_PLANNING",
 ]
 
@@ -72,7 +76,8 @@ reserve_by_era = [100, 100, 250, 250, 400]
 min_buy = 50                       # with less than this above the reserve, nothing is bought
 # Buildings bought with gold, by worth per gold: the Market adds a trade route, Library and University
 # keep science level (game 2 fell 24 techs behind), Barracks and Armory make better troops.
-buy_value = { BUILDING_MARKET = 4, BUILDING_STOCK_EXCHANGE = 4, BUILDING_BANK = 3, BUILDING_LIBRARY = 3, BUILDING_UNIVERSITY = 3, BUILDING_MILITARY_ACADEMY = 3, BUILDING_BARRACKS = 2, BUILDING_ARMORY = 2, BUILDING_MONUMENT = 2, BUILDING_GRANARY = 1, BUILDING_WORKSHOP = 1 }
+# late-game buildings too: gold piled past 3000 while only the early list could be bought
+buy_value = { BUILDING_MARKET = 4, BUILDING_STOCK_EXCHANGE = 4, BUILDING_BANK = 3, BUILDING_LIBRARY = 3, BUILDING_UNIVERSITY = 3, BUILDING_MILITARY_ACADEMY = 3, BUILDING_BARRACKS = 2, BUILDING_ARMORY = 2, BUILDING_MONUMENT = 2, BUILDING_GRANARY = 1, BUILDING_WORKSHOP = 1, BUILDING_RESEARCH_LAB = 4, BUILDING_FACTORY = 2, BUILDING_POWER_PLANT = 2, BUILDING_COAL_POWER_PLANT = 2, BUILDING_FOSSIL_FUEL_POWER_PLANT = 2, BUILDING_SEWER = 1, BUILDING_FOOD_MARKET = 1, BUILDING_SHOPPING_MALL = 1, BUILDING_AMPHITHEATER = 1, BUILDING_SHIPYARD = 1, BUILDING_SEAPORT = 1, BUILDING_ZOO = 1, BUILDING_ARENA = 1 }
 walls_buy_value = 5                # walls in a city with hostiles near
 behind_in_techs = 3                # this many techs behind the leader: the `behind` build steps apply
 
@@ -80,25 +85,32 @@ behind_in_techs = 3                # this many techs behind the leader: the `beh
 # holds (`when`, any of a list; default always). See strategies/README.md for the conditions.
 build = [
     { items = ["REPAIR:*"] },
-    { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },
     { when = "threatened", items = ["BUILDING_WALLS"] },     # a city without walls was razed by galleys
     { when = "short_of_army", items = ["DEFENDERS"] },
+    { when = "frontier", items = ["BUILDING_WALLS", "DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"] },  # user rule: the Encampment shoots too; a border city fell defended by walls and one Crossbowman
+    { when = "needs_builder", items = ["UNIT_BUILDER"] },  # unimproved iron and luxuries cost more than a late Hub
     { when = "no_scout", items = ["UNIT_SCOUT"] },
     { when = "below_city_target", items = ["UNIT_SETTLER"] },
     { items = ["BUILDING_MONUMENT"] },                       # the capital and conquered cities: Trajan's Column gives the rest one
-    { when = "needs_builder", items = ["UNIT_BUILDER"] },
+    { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },  # after builders and settlers: a Hub first starved both
     { when = "free_trade_route", items = ["UNIT_TRADER"] },
     { items = ["DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET"] },  # the core districts (population decides when the second fits)
+    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY", "BUILDING_RESEARCH_LAB"] },  # right after the Hub: lower, it never came up while 20 techs behind
     { when = "capital", items = ["DISTRICT_GOVERNMENT", "BUILDING_GOV_WIDE"] },  # Ancestral Hall
     { items = ["DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"] },
     { when = "unhappy", items = ["BUILDING_ARENA", "DISTRICT_ENTERTAINMENT_COMPLEX"] },
     { when = "housing_tight", items = ["DISTRICT_BATH", "DISTRICT_AQUEDUCT", "BUILDING_GRANARY", "BUILDING_SEWER", "DISTRICT_NEIGHBORHOOD"] },
-    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY"] },
     { items = ["BUILDING_BANK", "BUILDING_ARMORY", "BUILDING_STOCK_EXCHANGE", "BUILDING_MILITARY_ACADEMY"] },
     { when = "capital", items = ["BUILDING_GOV_FAITH", "BUILDING_GOV_MILITARY"] },  # Grand Master's Chapel, War Department
     { items = ["BUILDING_WORKSHOP", "BUILDING_FACTORY", "BUILDING_COAL_POWER_PLANT", "BUILDING_FOSSIL_FUEL_POWER_PLANT", "BUILDING_POWER_PLANT"] },
     { when = "top_production", items = ["DISTRICT_INDUSTRIAL_ZONE"] },
     { items = ["BUILDING_GRANARY", "BUILDING_WATER_MILL", "BUILDING_LIGHTHOUSE"] },
+    # every district's own buildings once the district stands: cities idled on filler projects with an
+    # Amphitheater, Food Market or Shrine available, because the order never named them
+    { items = ["BUILDING_UNIVERSITY", "BUILDING_RESEARCH_LAB", "BUILDING_AMPHITHEATER", "BUILDING_MUSEUM_ART",
+               "BUILDING_MUSEUM_ARTIFACT", "BUILDING_BROADCAST_CENTER", "BUILDING_FOOD_MARKET", "BUILDING_SHOPPING_MALL",
+               "BUILDING_SHIPYARD", "BUILDING_SEAPORT", "BUILDING_SHRINE", "BUILDING_TEMPLE", "BUILDING_ZOO",
+               "BUILDING_STADIUM", "BUILDING_AQUARIUM", "BUILDING_AQUATICS_CENTER", "BUILDING_FLOOD_BARRIER"] },
     { items = ["DISTRICT_HARBOR", "DISTRICT_CAMPUS", "BUILDING_LIBRARY", "DISTRICT_THEATER", "DISTRICT_DIPLOMATIC_QUARTER"] },  # never idle
     { items = ["PROJECT_ENHANCE_DISTRICT*"] },
     { items = ["BUILDING_WALLS", "UNIT_BUILDER"] },
