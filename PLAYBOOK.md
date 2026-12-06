@@ -105,6 +105,7 @@ A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts i
 - **Fixes, fastest first:**
   - Move a governor in: it counts at once, before it is established (+8).
   - Garrison it, with Limitanei slotted (+2).
+  - Policy cards: Martial Law (+4 in garrisoned cities; a wildcard card, so a military slot refuses it) and Praetorium (+2 per governor). Together they cut a city near three big rival cities from -9 to -3 per turn.
   - Amenities: improve the luxury next to it.
   - Growth: fresh water or a Granary when housing stops it.
 - The autopilot stops when a city is 8 turns or fewer from flipping (`loyalty_turns`). Check loyalty in every review: `get_cities` shows `!! Loyalty`.
