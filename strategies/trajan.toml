@@ -80,13 +80,13 @@ behind_in_techs = 3                # this many techs behind the leader: the `beh
 # holds (`when`, any of a list; default always). See strategies/README.md for the conditions.
 build = [
     { items = ["REPAIR:*"] },
-    { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },
     { when = "threatened", items = ["BUILDING_WALLS"] },     # a city without walls was razed by galleys
     { when = "short_of_army", items = ["DEFENDERS"] },
+    { when = "needs_builder", items = ["UNIT_BUILDER"] },  # unimproved iron and luxuries cost more than a late Hub
     { when = "no_scout", items = ["UNIT_SCOUT"] },
     { when = "below_city_target", items = ["UNIT_SETTLER"] },
     { items = ["BUILDING_MONUMENT"] },                       # the capital and conquered cities: Trajan's Column gives the rest one
-    { when = "needs_builder", items = ["UNIT_BUILDER"] },
+    { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },  # after builders and settlers: a Hub first starved both
     { when = "free_trade_route", items = ["UNIT_TRADER"] },
     { items = ["DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET"] },  # the core districts (population decides when the second fits)
     { when = "capital", items = ["DISTRICT_GOVERNMENT", "BUILDING_GOV_WIDE"] },  # Ancestral Hall

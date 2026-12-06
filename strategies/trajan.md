@@ -281,7 +281,7 @@ Dedication order for this plan (the mechanics are in the playbook):
 - **Policies:** an empty slot gets the first card that fits from the plan's list: in economic slots the trade route card, then Serfdom, then the Hub cards; in military slots the gold, upkeep and unit production cards.
 - **Dedications:** Monumentality, then Reform the Coinage. Monumentality stays in the Renaissance while half the cities still lack a Hub or an Encampment; To Arms! comes first while at war.
 - **Builds:**
-  - First: repairs, Market and Hub while income is low, walls under threat, defenders, a scout (rebuilt if lost), settlers up to 12 cities, a Monument, builders, traders.
+  - First: repairs, walls under threat, defenders, builders, a scout (rebuilt if lost), settlers up to 12 cities, a Monument, then Market and Hub while income is low, traders. A Hub ahead of builders once left every resource, Iron included, unimproved for 50 turns: a new city makes 1–3 production, so its Hub takes 30–50 turns.
   - Then the core: Hub, Market, Encampment, Barracks, plus the Government Plaza and Ancestral Hall in the capital.
   - Then amenities and housing (Bath first), Bank, Armory, Stock Exchange, Military Academy, and the Grand Master's Chapel and War Department in the capital.
   - 3 or more techs behind the leader, every city builds a Campus, Library and University.
