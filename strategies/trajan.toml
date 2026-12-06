@@ -84,6 +84,7 @@ build = [
     { items = ["REPAIR:*"] },
     { when = "threatened", items = ["BUILDING_WALLS"] },     # a city without walls was razed by galleys
     { when = "short_of_army", items = ["DEFENDERS"] },
+    { when = "frontier", items = ["BUILDING_WALLS", "DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"] },  # user rule: the Encampment shoots too; a border city fell defended by walls and one Crossbowman
     { when = "needs_builder", items = ["UNIT_BUILDER"] },  # unimproved iron and luxuries cost more than a late Hub
     { when = "no_scout", items = ["UNIT_SCOUT"] },
     { when = "below_city_target", items = ["UNIT_SETTLER"] },
