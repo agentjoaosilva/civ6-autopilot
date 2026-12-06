@@ -22,6 +22,25 @@ def known():
     return {line.strip()[2:] for line in out.splitlines() if line.strip().startswith("H|")}
 
 
+def government_due(gov, has):
+    """The switch the plan asks for while one of its governments is unlocked (its civic in `has`) and
+    the current government `gov` is of a lower tier, else None."""
+    for civic, tier, what in plan.GOV_UNLOCKS:
+        if civic in has and gov and plan.GOV_TIER.get(gov, 0) < tier:
+            return f"{civic[6:].replace('_', ' ').title()} is done: switch to {what} and reslot policies"
+    return None
+
+
+def obsolete_policies():
+    """[(slot, card)] for the slotted policy cards the game marks obsolete, or None when it can't tell.
+    An obsolete card stays in its slot, so filling empty slots (do_policies) never replaces it."""
+    out = client.lua(lua.SLOTTED_POLICIES, "slotted policies", ctx="ingame", locked=True)
+    rows = re.findall(r"POL\|(\d+)\|(\w+)\|([\w?]+)", out)
+    if not rows or any(o == "?" for _, _, o in rows):
+        return None
+    return [(int(s), card) for s, card, o in rows if o == "true"]
+
+
 def choose_next(avail, has, pr, targets):
     """The cheapest available prerequisite of the first target not yet known."""
     if not avail:
@@ -56,11 +75,9 @@ def do_research(ov, ar):
             need("no tech to research?")
     if need_c:
         # A government of the plan unlocked: stop so it is switched by hand this turn (free switch).
-        gov = parse.policies(client.call("get_policies"))[0]
-        for civic, tier, what in plan.GOV_UNLOCKS:
-            if civic in has and gov and plan.GOV_TIER.get(gov, 0) < tier:
-                need(f"{civic[6:].replace('_', ' ').title()} is done: switch to {what} and reslot policies")
-                break
+        due = government_due(parse.policies(client.call("get_policies"))[0], has)
+        if due:
+            need(due)
         c = choose_next(parse.available(tc, "CIVIC"), has, pr, plan.CIVIC_TARGETS)
         if c:
             act("set_research", {"tech_or_civic": c, "category": "civic"}, f"civic {c[6:]}")

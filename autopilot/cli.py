@@ -5,6 +5,8 @@
   AUTO [n]             autopilot: routine decisions and end turn, up to n turns (default 1). Stops
                        before ending a turn when something needs a human decision (NEEDS YOU)
   DRY                  autopilot dry run of the current turn: prints the decisions, changes nothing
+  REVIEW               the playbook's every-5-turns review in one printout, one line per item, !! where
+                       something needs action (read-only: takes no game action)
   END [note]           fast end turn (answers simple AI diplomacy, queues Congress votes), then STATE
   SEND [note]          the server's full end_turn (diary, events, autosave), then STATE
   POP                  dismiss_popup through the lock-free /urgent endpoint
@@ -20,7 +22,7 @@
 import json
 import sys
 
-from . import client, config, core, endturn, parse, perf, plan, turn
+from . import client, config, core, endturn, parse, perf, plan, review, turn
 
 
 def army(args):
@@ -99,6 +101,8 @@ def main(argv):
             turn.auto(int(cmd[4:].strip() or 1))
         elif cmd == "DRY":
             turn.auto(1, dry=True)
+        elif cmd == "REVIEW":
+            review.show()
         elif cmd == "STATE":
             turn.compact_state()
         elif cmd == "FULL":

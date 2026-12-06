@@ -53,8 +53,15 @@ def upgrades(units_txt):
             for m in re.finditer(r"CAN UPGRADE to (\w+) \((\d+)g\)\*\* \[id:(\d+)", units_txt)]
 
 
+def _names(listing):
+    """'CAMPUS, LIBRARY (repair via ...)' -> ['CAMPUS', 'LIBRARY']."""
+    return [p.strip() for p in listing.split("(", 1)[0].split(",") if p.strip()]
+
+
 def cities(txt):
-    """get_cities -> one dict per city (yields, HP, garrison, districts, buildings)."""
+    """get_cities -> one dict per city (yields, HP, garrison, districts, buildings, growth, loyalty
+    as (loyalty, per turn, turns to flip or None) when the city line shows it, pillaged districts and
+    buildings, pillaged tiles)."""
     out, cur = [], None
     for line in txt.splitlines():
         m = re.match(r"^  (.+?) \(pop (\d+)\) at \((\d+),(\d+)\) — (.*)\[id:(\d+)\]\s*$", line)
@@ -67,13 +74,17 @@ def cities(txt):
             b = re.search(r"\| Building: (.*?) \|", body)
             hp = re.search(r"HP:(\d+)/(\d+)", body) or re.search(r"Garrison (\d+)/(\d+)", body)
             gar = re.search(r"Gar:(\S+)", body)
+            lo = re.search(r"Loyalty: ([\d.]+)/[\d.]+ \(([+-]?[\d.]+)/turn(?:, flips in (\d+) turns)?\)", body)
             cur = {"name": m.group(1), "pop": int(m.group(2)), "x": int(m.group(3)), "y": int(m.group(4)),
                    "id": int(m.group(6)), "food": num(r"Food (-?[\d.]+)"), "prod": num(r"Prod (-?[\d.]+)"),
                    "sci": num(r"Sci (-?[\d.]+)"), "housing": num(r"Housing (-?[\d.]+)"),
                    "amen": num(r"Amenities (-?[\d.]+)"), "surplus": num(r"([+-][\d.]+)(?: food)?/t"),
+                   "growing": "Growth: STAGNANT" not in body,
                    "building": b.group(1).strip() if b else "?",
                    "hp": int(hp.group(1)) if hp else 0, "hpmax": int(hp.group(2)) if hp else 0,
-                   "garrison": gar.group(1) if gar else "?", "districts": {}, "buildings": set()}
+                   "garrison": gar.group(1) if gar else "?", "districts": {}, "buildings": set(),
+                   "loyalty": (float(lo.group(1)), float(lo.group(2)), int(lo.group(3)) if lo.group(3) else None)
+                   if lo else None, "pillaged": [], "pillaged_tiles": []}
             out.append(cur)
             continue
         s = line.strip()
@@ -82,6 +93,10 @@ def cities(txt):
                 cur["districts"][n] = (int(x), int(y))
         elif cur and s.startswith("Buildings:"):
             cur["buildings"] = {p.strip() for p in s.split(":", 1)[1].split(",") if p.strip()}
+        elif cur and s.startswith("!! PILLAGED:"):
+            cur["pillaged"] = _names(s.split(":", 1)[1])
+        elif cur and s.startswith("!! PILLAGED TILES:"):
+            cur["pillaged_tiles"] = _names(s.split(":", 1)[1])
     return out
 
 
@@ -133,6 +148,10 @@ def overview(txt):
         d[k] = float(m.group(1)) if m else 0.0
     m = re.search(r"Research: (.*?) \| Civic: (.*)", txt)
     d["research"], d["civic"] = (m.group(1).strip(), m.group(2).strip()) if m else ("?", "?")
+    # "Era: Future Era | Score: 114 (Dark: 129, Golden: 140)": era score against the Dark and Golden lines
+    m = re.search(r"Era: (.+?) \| Score: (\d+) \(Dark: (\d+), Golden: (\d+)\)", txt)
+    d["era_name"] = m.group(1) if m else "?"
+    d["era_score"] = (int(m.group(2)), int(m.group(3)), int(m.group(4))) if m else None
     return d
 
 

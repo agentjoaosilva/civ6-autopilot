@@ -27,6 +27,12 @@ def _free_sites():
     R.mem["free_sites"] = [turn, n]
     return n
 
+
+def gold_reserve(facts):
+    """Gold kept back in the current era: the strategy's reserve_by_era, scaled to the game's speed."""
+    return plan.RESERVE_BY_ERA[min(facts["era"], len(plan.RESERVE_BY_ERA) - 1)] * facts["speed"] // 50
+
+
 def build_ctx(cities, units, threats, facts, ov, trade_free, left_tasks, n_builders, camps_near):
     """Numbers the build order and the purchases decide on."""
     def queued(prefix):
@@ -58,7 +64,7 @@ def build_ctx(cities, units, threats, facts, ov, trade_free, left_tasks, n_build
         "capital": next((c["id"] for c in cities if "PALACE" in c["buildings"]), None),
         "top_prod": {c["id"] for c in sorted(cities, key=lambda c: -c["prod"])[:plan.TOP_PRODUCTION_CITIES]},
         "behind": R.mem.get("tech_gap", 0) >= plan.BEHIND_IN_TECHS,
-        "reserve": plan.RESERVE_BY_ERA[min(facts["era"], len(plan.RESERVE_BY_ERA) - 1)] * facts["speed"] // 50,
+        "reserve": gold_reserve(facts),
         "min_buy": plan.MIN_BUY * facts["speed"] // 50,
         "chapel": facts["chapel"],
         "settler_bought": False,

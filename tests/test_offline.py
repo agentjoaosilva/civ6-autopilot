@@ -18,7 +18,7 @@ os.environ.update(CIV6_ENV_FILE=os.path.join(TMP, "none.env"), CIV6_STRATEGY="tr
                   CIV6_STRATEGY_DIR=os.path.join(ROOT, "strategies"))
 sys.path.insert(0, ROOT)
 from autopilot import (cities, civilians, client, config, core, endturn, gamedata, lua, parse, perf,  # noqa: E402
-                       plan, research, turn, watch)
+                       plan, research, review, turn, watch)
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 CANNED, CALLS, FAILED = {}, [], []
@@ -89,6 +89,23 @@ check("cities: queue, garrison, HP", rome["building"].startswith("PROJECT_ENHANC
       and rome["garrison"] == "FIELD_CANNON" and rome["hpmax"] == 200, rome)
 check("cities: districts and buildings", "CAMPUS" in rome["districts"] and "PALACE" in rome["buildings"]
       and "LIBRARY" not in rome["buildings"], rome)
+ravenna = cl[2]
+check("cities: a stagnant city is not growing; no loyalty line, no loyalty", rome["growing"] and not ravenna["growing"]
+      and ravenna["surplus"] == -1.0 and rome["loyalty"] is None and not rome["pillaged"], ravenna)
+# a city losing loyalty, with pillaged districts, buildings and tiles (the lines civ6-mcp's narrator writes)
+PALMYRA = ("  Palmyra (pop 8) at (66,18) — Food 19 Prod 3 Gold 2 Sci 1 Cul 1 | Housing 14 Amenities 7 | "
+           "Growth: 12/40 food (5t, +3.0/t) | Building: UNIT_BUILDER (2 turns) | Walls 400/400 Garrison 200/200 "
+           "Def:60 Gar:none | !! Loyalty: 40/100 (-5.0/turn, flips in 8 turns) [id:589832]\n"
+           "    Districts: CAMPUS(65,19)\n"
+           "    Buildings: MONUMENT, LIBRARY\n"
+           "    !! PILLAGED: CAMPUS, LIBRARY (repair via set_city_production)\n"
+           "    !! PILLAGED TILES: MINE, FARM (send builder to repair)\n")
+palmyra = parse.cities(PALMYRA)[0]
+check("cities: loyalty, pillaged districts and buildings, pillaged tiles",
+      palmyra["loyalty"] == (40.0, -5.0, 8) and palmyra["pillaged"] == ["CAMPUS", "LIBRARY"]
+      and palmyra["pillaged_tiles"] == ["MINE", "FARM"] and palmyra["growing"], palmyra)
+check("cities: loyalty without a flip countdown", parse.cities(PALMYRA.replace(", flips in 8 turns", ""))[0]["loyalty"]
+      == (40.0, -5.0, None))
 
 pr = parse.prod(fixture("get_city_production"))
 check("production: buy price", pr["BUILDING_LIBRARY"]["buy"] == 180 and pr["BUILDING_LIBRARY"]["kind"] == "Buildings",
@@ -98,6 +115,8 @@ check("production: district without a price", pr["DISTRICT_AERODROME"]["buy"] is
 ov = parse.overview(fixture("get_game_overview"))
 check("overview", (ov["turn"], ov["gold"], ov["gpt"], ov["faith"], ov["research"], ov["civic"]) ==
       (242, 2546, 392, 4039.0, "Advanced Ballistics", "Cold War"), ov)
+check("overview: era score against the Dark and Golden Age lines",
+      (ov["era_name"], ov["era_score"]) == ("Future Era", (114, 129, 140)), (ov["era_name"], ov["era_score"]))
 
 ar, info = parse.notes(fixture("get_notifications"))
 check("notifications", ar == ["Unit available for promotion"] and len(info) == 14, (ar, len(info)))
@@ -588,6 +607,119 @@ check("governors: largest:<district> takes the biggest city with it, else the bi
 check("governors: capital, and the most productive city otherwise",
       cities._post("capital", CITIES, capital, [])["name"] == "Rome"
       and cities._post("capital", CITIES[1:], capital, [])["name"] == "Cumae")
+
+# ================================================================ REVIEW: the every-5-turns review (read-only)
+
+SEED = "1340076639"
+PALMYRA_ID = 589832
+
+
+def review_lines(mem, **canned):
+    """REVIEW on the fixtures (game 2, T242) plus Palmyra, with this memory file and these tool outputs."""
+    reset(dry=False)
+    CANNED.update({
+        "lua:facts": f"FACTS|242|8|50|1|{SEED}|0|-1|true|1|LEADER_TRAJAN|2",
+        "get_game_overview": fixture("get_game_overview"),
+        "get_victory_progress": fixture("get_victory_progress"),
+        "lua:known techs": "H|TECH_ARCHERY\nH|CIVIC_EXPLORATION\nH|CIVIC_TOTALITARIANISM",
+        "get_policies": fixture("get_policies").replace("Bastions (POLICY_BASTIONS)", "EMPTY"),
+        "lua:slotted policies": "POL|0|POLICY_PROFESSIONAL_ARMY|false\nPOL|1|POLICY_GRANDE_ARMEE|true",
+        "get_trade_routes": fixture("get_trade_routes"),
+        "get_units": fixture("get_units"),
+        "get_cities": fixture("get_cities") + PALMYRA,
+        # Palmyra could build a Stable (no build step names it) and an Encampment, a core district
+        "get_city_production": lambda a: fixture("get_city_production") + (
+            "\nBuildings:\n  BUILDING_STABLE (cost 60, 2 turns, buy: 240g)\nDistricts:\n"
+            "  DISTRICT_ENCAMPMENT (cost 54, 2 turns)" if a["city_id"] == PALMYRA_ID else ""),
+    }, **canned)
+    with open(core.MEMORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(mem, f)
+    lines = review.report()
+    return lines, {line[3:].split(":")[0]: line for line in lines[1:]}
+
+
+PLAYED = {"game": SEED, "pass_turn": 242, "gp_warned": [10354697]}
+lines, rv = review_lines(PLAYED)
+check("review: a header, then one line per item", lines[0].startswith("REVIEW T242, Future Era")
+      and "hasn't played" not in lines[0] and len(lines) == 1 + len(review.ITEMS) and len(rv) == len(review.ITEMS), lines)
+
+
+def flagged(item, *parts, absent=()):
+    line = rv.get(item, "")
+    return line.startswith(review.ACT) and all(p in line for p in parts) and not any(p in line for p in absent)
+
+
+check("review: every rival's spaceports against the game's goal, even at 0 points",
+      flagged("space race", "Portugal 0/25 VP, 4 spaceports; Byzantium 0/25 VP, 3 spaceports", absent=("Norway",)),
+      rv.get("space race"))
+check("review: diplomatic points near the goal", flagged("victory", "Byzantium 21/20, Portugal 16/20"), rv.get("victory"))
+check("review: the tech gap past behind_in_techs, our civics beside it",
+      flagged("techs", "techs: 47 (civics 2), 29 behind Byzantium (76)"), rv.get("techs"))
+check("review: an unmet civ", flagged("civs", "1 living civ"), rv.get("civs"))
+check("review: gold above the reserve and faith past the thresholds",
+      flagged("bank", "gold 2546 (reserve 400)", "faith 4039"), rv.get("bank"))
+check("review: a free trade route and the idle trader", flagged("trade", "15/16 routes", "9568281"), rv.get("trade"))
+check("review: a melee unit in a city center, a city with none (ranged and Spec Ops are fine)",
+      flagged("garrisons", "melee in Ravenna (INFANTRY)", "no garrison in Palmyra", absent=("Rome", "Ostia")),
+      rv.get("garrisons"))
+check("review: pillaged districts and buildings no one repairs, and pillaged tiles",
+      flagged("repairs", "Palmyra CAMPUS, LIBRARY", "2 pillaged tile(s)"), rv.get("repairs"))
+check("review: a building the build order never names (not a wonder, not a named one)",
+      flagged("buildings", "STABLE (Palmyra)", absent=("LIBRARY", "EIFFEL", "PANAMA")), rv.get("buildings"))
+check("review: a core district the city could build", flagged("districts", "Palmyra ENCAMPMENT", absent=("Rome",)),
+      rv.get("districts"))
+check("review: a city not growing", flagged("growth", "Ravenna (-1 food/t)", absent=("Rome", "Palmyra")), rv.get("growth"))
+check("review: an unused Great Person, and builders with moves left after the pass",
+      flagged("idle", "Great Engineer Sergei Korolev[10354697] (57,21): no valid site",
+              "Builder[12517376] (71,22) 1 charge;", "Builder[12386311] (66,22) 3 charges",
+              absent=("11665419", "hasn't played")), rv.get("idle"))
+check("review: a city losing loyalty", flagged("loyalty", "Palmyra 40 (-5/turn, flips in 8 turns)"), rv.get("loyalty"))
+check("review: the plan's government adopted", rv.get("government") == "   government: Fascism", rv.get("government"))
+check("review: an obsolete card and an empty slot",
+      flagged("policies", "slot 1 GRANDE_ARMEE obsolete", "slot 7 (Wildcard) empty"), rv.get("policies"))
+check("review: era score short of the Dark Age line", flagged("era", "114, 15 short of avoiding a Dark Age"), rv.get("era"))
+check("review: reads only (no game action, the memory file untouched, the dry flag restored)",
+      all(t.startswith("get_") or t in ("lua:facts", "lua:known techs", "lua:slotted policies", "lua:unit classes")
+          for t, _ in CALLS) and not R.did and not R.dry and core.load_memory() == PLAYED,
+      [t for t, _ in CALLS if not t.startswith("get_")])
+
+lines, rv = review_lines(dict(PLAYED, pass_turn=241))
+check("review: before this turn's pass, builders and settlers aren't called idle, Great People are",
+      "hasn't played" in lines[0] and flagged("idle", "Sergei Korolev", "hasn't played", absent=("Builder",)),
+      rv.get("idle"))
+lines, rv = review_lines(dict(PLAYED, game="999"))
+check("review: another game's memory is ignored", "hasn't played" in lines[0] and "no valid site" not in rv.get("idle", ""),
+      rv.get("idle"))
+lines, rv = review_lines(PLAYED, get_policies=fixture("get_policies").replace(
+    "Fascism (GOVERNMENT_FASCISM)", "Merchant Republic (GOVERNMENT_MERCHANT_REPUBLIC)"))
+check("review: a government of the plan unlocked and not adopted",
+      flagged("government", "Merchant Republic; Totalitarianism is done: switch to Fascism"), rv.get("government"))
+lines, rv = review_lines(PLAYED, get_policies=fixture("get_policies"),
+                         **{"lua:slotted policies": "POL|0|POLICY_PROFESSIONAL_ARMY|false"})
+check("review: every slot filled, none obsolete", rv.get("policies") == "   policies: 8 slots filled, none obsolete",
+      rv.get("policies"))
+RISING = PALMYRA.replace("-5.0/turn, flips in 8", "+13.7/turn, flips in 31")
+lines, rv = review_lines(PLAYED, get_cities=fixture("get_cities") + RISING)
+check("review: a low city whose loyalty rises isn't flagged, and its flip countdown is dropped (the game keeps one)",
+      rv.get("loyalty") == "   loyalty: no city losing loyalty (low but rising: Palmyra 40 (+13.7/turn))",
+      rv.get("loyalty"))
+
+
+def broken(args):
+    raise OSError("bridge down")
+
+
+lines, rv = review_lines(PLAYED, get_trade_routes=broken)
+check("review: a failed read shows ?? and the other items still print",
+      rv.get("trade", "").startswith(review.UNREAD + " trade: could not read (bridge down)")
+      and len(lines) == 1 + len(review.ITEMS) and flagged("space race", "Portugal"), rv.get("trade"))
+check("government: due once the plan's civic is known and the government is of a lower tier",
+      research.government_due("GOVERNMENT_MERCHANT_REPUBLIC", {"CIVIC_TOTALITARIANISM"}).startswith(
+          "Totalitarianism is done: switch to Fascism")
+      and research.government_due("GOVERNMENT_FASCISM", {"CIVIC_TOTALITARIANISM"}) is None
+      and research.government_due("GOVERNMENT_CHIEFDOM", set()) is None)
+CANNED["lua:slotted policies"] = "POL|0|POLICY_AGOGE|?"
+check("policies: obsolete cards unknown when the game can't tell", research.obsolete_policies() is None)
 
 # ================================================================ perf
 
