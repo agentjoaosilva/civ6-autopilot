@@ -154,6 +154,9 @@ def filler(positions):
 
 
 # --- World Congress (ingame): a session opened during the end turn
+CONGRESS_IN_SESSION = ('local wc = Game.GetWorldCongress() '
+                       'print((wc and wc:IsInSession()) and "SS|open" or "SS|none")')  # ingame
+
 SPECIAL_SESSION = r'''
 local me = Game.GetLocalPlayer()
 local wc = Game.GetWorldCongress()
