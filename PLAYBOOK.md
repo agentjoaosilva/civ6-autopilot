@@ -13,8 +13,8 @@ Numbers come from the live game database (Gathering Storm, all leader packs, UI-
 
 ## Goal
 - **Win before the turn limit** with the active strategy's victory.
-- **Know every rival and every victory track.** Meet every civ early, and stop any civ that gets close to winning. Both games so far were lost to a victory nobody was watching: game 1 to Science, game 2 to Diplomacy, won by a civ met only near the end.
-- **Spend what you earn.** Gold, faith and Favor in the bank win nothing: both games ended with thousands unspent.
+- **Know every rival and every victory track.** Meet every civ early, and stop any civ that gets close to winning. All three games so far were lost to a rival's victory. Games 1 (Science) and 2 (Diplomacy, won by a civ met only near the end) were lost to victories nobody was watching. Game 3 (Science) was lost to one seen about 40 turns ahead and set aside while the rival had 0 points. Plan the counter as soon as a threat shows (see Every 5 turns).
+- **Spend what you earn.** Gold, faith and Favor in the bank win nothing: all three games ended with thousands unspent.
 - Aim for Golden Ages. Play turns until the user says stop.
 
 ## Pace: Online speed
