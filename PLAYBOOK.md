@@ -113,7 +113,7 @@ A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts i
 ## Every 5 turns
 The autopilot's victory watch reads `get_victory_progress` every 5 turns and stops (NEEDS YOU) when a rival nears a win or a civ is still unmet. Then review by hand:
 - **Every rival on every track:** techs and spaceports, diplomatic victory points, religion, culture, and our tech gap. A rival close to any victory is the first problem to solve, before any weak neighbor:
-  - Science: war on it; take or pillage its spaceport cities; spies. **Read the goal from the rows** (`science_vp/needed`): it depends on game settings and was 25, not 50. A rival went from 5 to 20 points in 5 turns and won the next turn, so any rival space VP is an emergency, not a trend to watch.
+  - Science: war on it; take or pillage its spaceport cities; spies. **Act at a rival's first Spaceport, not its first space point:** the Spaceports came about 40 turns before the win and the first point only 6, so a stop for a Spaceport at 0 VP is the time to plan the counter, not a note for later. **Read the goal from the rows** (`science_vp/needed`, shown in the watch's alert): it depends on game settings and was 25, not 50. A rival went from 5 to 20 points in 5 turns and won the next turn.
   - Diplomacy: B on its Diplomatic Victory resolution with all our Favor, every session; first place in Aid Requests ourselves; take its capital.
   - Religion: at war, military units can kill its religious units (Condemn Heretic); take its Holy City.
 - **Every civ met?** A civ we haven't met is missing from `get_victory_progress` and from the rankings. Explore until all are met.
