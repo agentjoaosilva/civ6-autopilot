@@ -129,6 +129,7 @@ def do_settlers(units, threats, cities, held=(), busy=()):
         if not escort(u, units, cities, form, busy):
             continue
         if core.nearest_dist(p, hostile) <= plan.DANGER:
+            escort_strike(u, units, threats)
             warn(f"settler {u['id']} at {p}: hostiles within {plan.DANGER} tiles, holding")
             continue
         tgt = tuple(claimed[key]) if key in claimed else None
@@ -159,6 +160,29 @@ def do_settlers(units, threats, cities, held=(), busy=()):
         act("unit_action", {"unit_id": u["id"], "action": "found_city"}, f"found city {tgt}")
         if not R.dry:
             claimed.pop(key, None)  # founded, or failed: a new site is picked next turn
+
+
+def escort_strike(settler, units, threats):
+    """User rule: a settler's melee escort may attack an isolated enemy next to it (no other hostile
+    within 2 tiles of it) when the combat estimate leaves the escort with ESCORT_STRIKE_MIN_HP. The
+    settler stays in the formation; a kill moves both onto the cleared tile."""
+    from . import army
+    p = pos(settler)
+    escorts = [m for m in units if pos(m) == p and m["id"] != settler["id"] and not is_civilian(m["type"])
+               and m["rs"] == 0 and m["cs"] > 0 and m["mv"] > 0]
+    if not escorts:
+        return
+    m = escorts[0]
+    for t in sorted(threats, key=lambda t: t["hp"]):
+        tp = pos(t)
+        if hexdist(p, tp) != 1 or is_civilian(t.get("type", "")):
+            continue
+        if any(hexdist(tp, pos(o)) <= 2 for o in threats if o is not t):
+            continue  # not isolated: its friends would hit the formation next
+        if army.melee_safe(m, *tp, min_hp=plan.ESCORT_STRIKE_MIN_HP):
+            act("unit_action", {"unit_id": m["id"], "action": "attack", "target_x": tp[0], "target_y": tp[1]},
+                f"escort {m['name']} {m['id']} strikes isolated {t.get('type', '?')} at {tp}")
+            return
 
 
 def remembered_hostiles(threats):

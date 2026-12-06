@@ -41,6 +41,7 @@ FIELDS = {
     "BUY_VALUE": ("cities", "buy_value", True),
     "WALLS_BUY_VALUE": ("cities", "walls_buy_value", True),
     "WALLS_THREAT_RADIUS": ("cities", "walls_threat_radius", True),
+    "FRONTIER_RADIUS": ("cities", "frontier_radius", True),
     "BEHIND_IN_TECHS": ("cities", "behind_in_techs", True),
     "TOP_PRODUCTION_CITIES": ("cities", "top_production_cities", True),
     "LOW_GOLD_INCOME": ("cities", "low_gold_income", True),
@@ -68,6 +69,9 @@ FIELDS = {
     "CAMP_RANGE": ("army", "camp_range", True),
     "CAMP_GROUP": ("army", "camp_group", True),
     "MELEE_MIN_HP": ("army", "melee_min_hp", True),
+    "SWAP_WOUNDED_HP": ("army", "swap_wounded_hp", True),
+    "ESCORT_STRIKE_MIN_HP": ("army", "escort_strike_min_hp", True),
+    "SWAP_HEALTHY_HP": ("army", "swap_healthy_hp", True),
     "ESCORTS": ("army", "escorts", True),
     "EXTRA_WHEN_THREATENED": ("army", "extra_when_threatened", True),
     "EXTRA_WHEN_CAMPS_NEAR": ("army", "extra_when_camps_near", True),
@@ -77,13 +81,14 @@ FIELDS = {
     "DVP_ALERT": ("watch", "dvp_alert", True),
     "MEET_ALL_ERA": ("watch", "meet_all_era", True),
     "TURN_LIMIT_ALERT": ("watch", "turn_limit_alert", True),
+    "LOYALTY_WARN_TURNS": ("watch", "loyalty_turns", True),
     "WATCH_STEP": ("watch", "restop_step", True),
 }
 
 # Conditions a build step may name in `when` (cities.CONDITIONS implements them).
 BUILD_CONDITIONS = ("always", "low_gold", "threatened", "short_of_army", "no_scout", "below_city_target",
                     "needs_builder", "free_trade_route", "capital", "unhappy", "housing_tight", "behind",
-                    "top_production")
+                    "top_production", "frontier")
 # Build items that are not game types: the best defender for the army's mix; a trailing * is a prefix.
 BUILD_SPECIAL = ("DEFENDERS",)
 # Governor placement rules (cities._post): largest:<DISTRICT> is the biggest city with that district.

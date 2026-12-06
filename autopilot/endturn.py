@@ -154,6 +154,10 @@ def special_session():
     session opened without queued votes (the queued handler can no longer fire): vote now, once per
     turn. Returns True if a session was handled."""
     with perf.phase("end: congress"):
+        # a read first: as a write call the check cost ~3 s (the post-write settle) on every poll,
+        # nearly always to find no session
+        if "SS|none" in client.lua(lua.CONGRESS_IN_SESSION, "congress in session", ctx="ingame"):
+            return False
         out = client.lua(lua.SPECIAL_SESSION, "special session", ctx="ingame", writes=True)
         if "SS|submitted" in out:
             print("[congress] special session:", " ; ".join(x for x in out.splitlines() if x.startswith("SS|")))

@@ -55,6 +55,11 @@ WARS = ('local me=Game.GetLocalPlayer(); local d=Players[me]:GetDiplomacy(); loc
         'table.insert(o, Locale.Lookup(PlayerConfigurations[pid]:GetCivilizationShortDescription())) end end '
         'print("WAR|"..table.concat(o, ","))')
 
+# cities of every other living major civ (the front line)
+FOREIGN_CITIES = ('local me=Game.GetLocalPlayer(); for pid=0,62 do local p=Players[pid] '
+                  'if pid~=me and p and p:IsAlive() and p:IsMajor() then for _,c in p:GetCities():Members() do '
+                  'print("FC|"..c:GetX().."|"..c:GetY()) end end end')
+
 # diplomatic victory points of every living major civ (the World Congress votes against the leader),
 # and which player we are; ingame only: in gamecore GetStats() has no GetDiplomaticVictoryPoints
 DVP = ('print("ME|"..Game.GetLocalPlayer()) '
@@ -149,6 +154,9 @@ def filler(positions):
 
 
 # --- World Congress (ingame): a session opened during the end turn
+CONGRESS_IN_SESSION = ('local wc = Game.GetWorldCongress() '
+                       'print((wc and wc:IsInSession()) and "SS|open" or "SS|none")')  # ingame
+
 SPECIAL_SESSION = r'''
 local me = Game.GetLocalPlayer()
 local wc = Game.GetWorldCongress()

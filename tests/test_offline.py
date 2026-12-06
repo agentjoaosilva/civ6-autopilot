@@ -305,7 +305,8 @@ check("patronage: the Chapel buys a unit, in the city without a garrison first",
 def order(city, names, **over):
     base = {"capital": 1, "low_gold": False, "threat_pos": [], "n_mil": 5, "mil_need": 5, "mil_queued": False,
             "n_melee": 3, "n_ranged": 2, "scout": True, "n_cities": 3, "settlers": 0, "builder_need": False,
-            "builder_queued": False, "trade_free": 0, "trader_queued": False, "top_prod": {1, 2, 3}, "behind": False}
+            "builder_queued": False, "trade_free": 0, "trader_queued": False, "top_prod": {1, 2, 3}, "behind": False,
+            "free_sites": 3}
     base.update(over)
     return list(cities.production_candidates(city, {n: {"kind": "x", "cost": 10, "turns": 3, "buy": 40} for n in names},
                                              base))
@@ -323,8 +324,10 @@ o = order(CITIES[1], more, n_cities=12, top_prod={1})
 check("production: a small city builds its Campus late", o.index("DISTRICT_CAMPUS") > o.index("BUILDING_WORKSHOP"), o)
 o = order(CITIES[1], more, n_cities=12, top_prod={1}, behind=True)
 check("production: Campus everywhere while behind in techs", o.index("DISTRICT_CAMPUS") < o.index("BUILDING_BANK"), o)
-o = order(CITIES[1], names, n_mil=2, mil_need=5)
+o = order(CITIES[1], names, n_mil=2, mil_need=5, n_cities=2)
 check("production: defenders first, melee first when ranged are enough", o[:2] == ["UNIT_ROMAN_LEGION", "UNIT_ARCHER"], o)
+o = order(CITIES[1], names, n_mil=2, mil_need=5, n_cities=4)
+check("production: ranged first while fewer ranged units than cities", o[0] == "UNIT_ARCHER", o)
 o = order(CITIES[1], names, n_mil=2, mil_need=5, n_melee=3, n_ranged=1)
 check("production: ranged first when under half the melee", o[:2] == ["UNIT_ARCHER", "UNIT_ROMAN_LEGION"], o)
 o = order(CITIES[1], names, threat_pos=[(15, 12)])
@@ -332,6 +335,8 @@ check("production: walls first with hostiles within 4 tiles", o[0] == "BUILDING_
 o = order(CITIES[2], names)
 check("production: no Government Plaza outside the capital", "DISTRICT_GOVERNMENT" not in o, o)
 check("production: settler before the core when below target", o.index("UNIT_SETTLER") < o.index("DISTRICT_COMMERCIAL_HUB"), o)
+o = order(CITIES[2], names, free_sites=0)
+check("production: no settler with no site left", "UNIT_SETTLER" not in o[:3], o)
 o = order(CITIES[1], names + ["REPAIR:DISTRICT_CAMPUS", "PROJECT_ENHANCE_DISTRICT_CAMPUS", "UNIT_SCOUT"], scout=False)
 check("production: repairs first, a prefix item takes every match, the scout in one city only",
       o[0] == "REPAIR:DISTRICT_CAMPUS" and "PROJECT_ENHANCE_DISTRICT_CAMPUS" in o and o.count("UNIT_SCOUT") == 1, o)

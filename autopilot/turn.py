@@ -4,6 +4,7 @@ The pass stops before ending the turn when something needs a human decision (NEE
 attacked or lost, a change of wars, an Emergency, a rival close to winning, an unhandled
 notification, the end of the game.
 """
+import re
 import time
 
 from . import army, civilians, client, core, endturn, parse, perf, plan, research, watch
@@ -13,7 +14,7 @@ from .core import R, need, pos, warn
 # Action-required notifications the pass takes care of; any other one stops the autopilot.
 HANDLED = ("Policy Slot", "Unit Captured", "Spy", "Dedication", "WORLD_CONGRESS_RESULTS", "Discussion", "overnor",
            "Technology", "Civic", "Production", "Great Person", "nvoy", "romotion", "Command Units", "Trade",
-           "Builder", "Settle", "World Congress")
+           "Builder", "Settle", "World Congress", "Changing Governments")  # research raises its own stop
 
 
 def stop_checks(cities, ar, info):
@@ -26,6 +27,18 @@ def stop_checks(cities, ar, info):
     if lost and prev:
         need(f"lost {len(lost)} city(ies)")
     R.mem["city_hp"] = {str(c["id"]): c["hp"] for c in cities}
+    # a city losing loyalty flips to a free city: governor, garrison + Limitanei, amenities, growth
+    for line in core.cities_text().splitlines():
+        m = re.search(r"^\s*(\S[^(]*?) \(pop.*Loyalty: ([\d.]+)/100 \(([-\d.]+)/turn, flips in (\d+) turns", line)
+        if m and int(m.group(4)) <= plan.LOYALTY_WARN_TURNS:
+            name, left = m.group(1), int(m.group(4))
+            msg = f"{name} loses loyalty ({m.group(2)}, {m.group(3)}/turn): flips in {left} turns"
+            seen = R.mem.setdefault("loyalty_stops", {})
+            if left < seen.get(name, 99):  # stop again only when the countdown gets shorter
+                need(msg)
+            else:
+                warn(msg)
+            seen[name] = left
     w = core.wars()
     if w != R.mem.get("wars", []):
         need(f"wars changed: {R.mem.get('wars', [])} -> {w}")
@@ -37,8 +50,11 @@ def stop_checks(cities, ar, info):
         low = n.lower()
         if "razed" in low:
             need(f"notification: {n}")
-        if n.strip().rstrip(".").lower() in ("defeated!", "- defeated!") or "you have been defeated" in low:
+        if "you have been defeated" in low:
             need(f"GAME OVER? notification: {n}")
+        elif n.strip().rstrip(".").lower() in ("defeated!", "- defeated!"):
+            # also sent when any civ or city-state is eliminated: our own end is caught by facts() below
+            warn(f"notification: {n} (a civ or city-state was eliminated)")
         if "emergency" in low and n not in seen:
             need(f"notification: {n} (read its terms: members fight us with bonuses)")
             seen[n] = turn
@@ -70,6 +86,8 @@ def plan_and_act():
         if core.wars() or threats:
             army.do_city_attacks()
         held = civilians.do_protect(units, threats, cities)
+        army.do_swaps([u for u in units if u["id"] not in set(R.mem.get("army", []))], cities)
+        units = core.units()
         army.do_military(units, threats)
     with perf.phase("governors"):
         city.do_envoys(ar)

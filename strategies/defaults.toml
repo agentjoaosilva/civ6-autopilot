@@ -9,6 +9,9 @@ danger = 2                  # rule 1: a builder or settler this close to a hosti
 [army]
 camp_range = 12             # rule 9: barbarian camps this close to one of our cities are hunted
 camp_group = 3              # rule 12: hunters gather 2 tiles out and attack together once this many are there
+swap_wounded_hp = 60         # a unit this hurt next to a city trades places with its healthy garrison of the same kind
+swap_healthy_hp = 90         # ... when the garrison has at least this much HP
+escort_strike_min_hp = 70    # a settler's escort attacks an isolated adjacent enemy only if left with this much HP
 melee_min_hp = 30           # rule 13: a melee attack must leave the attacker this healthy
 # Army size: one unit per city (rule 10), plus up to `escorts` settler escorts (rule 2), plus more while
 # hostiles or barbarian camps are near. `t 'ARMY goal N'` raises it for a war.
@@ -18,6 +21,7 @@ extra_when_camps_near = 2
 
 [cities]
 walls_threat_radius = 4     # walls come first in a city with hostiles this close (and are bought there)
+frontier_radius = 7         # a city this close to another major civ's city is `frontier` (front-line builds)
 low_gold_income = 8         # gold per turn below this: Market and Commercial Hub first, if the build order says so
 top_production_cities = 3   # the cities a build step's `top_production` condition means
 max_settlers = 2            # settlers trained or waiting at once
@@ -42,6 +46,7 @@ tech_alert = 8              # a rival this many techs ahead stops the autopilot
 dvp_alert = 6               # a rival this many diplomatic victory points short of the goal stops it
 meet_all_era = 2            # from this era (2 = Medieval) an unmet civ stops it
 turn_limit_alert = 20       # the last this many turns before the turn limit stop it
+loyalty_turns = 8           # a city this many turns or fewer from flipping (losing loyalty) stops it
 # how much worse an alert must get before it stops the autopilot again (otherwise it only warns)
 restop_step = { tech = 4, dvp = 2, space = 1, religion = 1, turns = 15, unmet = 1 }
 
