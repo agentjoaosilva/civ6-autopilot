@@ -139,8 +139,19 @@ def do_camps(units, threats, cities):
         camp = min(camps, key=lambda c: hexdist(pos(m), c))
         if m["id"] not in keep and hexdist(pos(m), camp) <= plan.CAMP_RANGE + 4:
             hunters.setdefault(camp, []).append(m)
-    hunters = {c: g for c, g in hunters.items() if len(g) >= plan.CAMP_GROUP}
     used = set()
+    # an unguarded camp is taken at once by the nearest melee unit: it stops the spawns and pays out
+    for camp, group in hunters.items():
+        if hostile.get(camp):
+            continue
+        melee = sorted((hexdist(pos(m), camp), m["id"], m) for m in group if m["rs"] == 0)
+        if melee and melee[0][0] <= 3:
+            m = melee[0][2]
+            used.add(m["id"])
+            act("unit_action", {"unit_id": m["id"], "action": "move", "target_x": camp[0], "target_y": camp[1]},
+                f"{m['name']} {m['id']} takes the empty camp {camp}")
+    hunters = {c: [m for m in g if m["id"] not in used] for c, g in hunters.items()
+               if hostile.get(c) and len(g) >= plan.CAMP_GROUP}
     for camp, group in hunters.items():
         ready = sum(1 for g in group if hexdist(pos(g), camp) <= 2)
         defender = hostile.get(camp)
