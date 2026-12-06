@@ -1,0 +1,6 @@
+Envoy tokens available: 0
+
+3 known city-states:
+  Preslav (Militaristic) — 33 envoys (Suzerain: Rome) [player 6]
+  Taruga (Scientific) — 7 envoys (Suzerain: Byzantium) [player 8]
+  Free Cities (Unknown) — 0 envoys [player 62]

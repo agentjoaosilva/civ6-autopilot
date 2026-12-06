@@ -1,0 +1,25 @@
+=== BUILDER TASKS (9 tasks, 7 idle builders) ===
+
+URGENT:
+  (44,21): repair MINE [city: Fez] — nearest builder id:11665419, 0 tiles
+
+NORMAL:
+  (63,24): ANTIQUITY_SITE — build UNKNOWN [city: Lugdunum] — nearest builder id:11206686, 1 tile
+  (60,22): ANTIQUITY_SITE — build UNKNOWN [city: Ostia] — nearest builder id:12058672, 2 tiles
+  (44,23): build LUMBER_MILL [city: Fez] — nearest builder id:11665419, 2 tiles
+  (63,22): ANTIQUITY_SITE — build UNKNOWN [city: Lugdunum] — nearest builder id:12386311, 3 tiles
+  (61,27): ANTIQUITY_SITE — build UNKNOWN [city: Velitrae] — nearest builder id:11206686, 3 tiles
+  (55,16): ANTIQUITY_SITE — build UNKNOWN [city: Ravenna] — nearest builder id:12320797, 4 tiles
+  (60,28): ANTIQUITY_SITE — build UNKNOWN [city: Velitrae] — nearest builder id:11206686, 5 tiles
+  (58,27): ANTIQUITY_SITE — build UNKNOWN [city: Velitrae] — nearest builder id:11206686, 6 tiles
+
+IDLE BUILDERS (7):
+  id:12517376 at (71,22) — 1 charges, 6 moves
+  id:12386311 at (66,22) — 3 charges, 2 moves
+  id:10616849 at (51,18) — 2 charges, 2 moves
+  id:12320797 at (59,16) — 3 charges, 2 moves
+  id:11206686 at (63,25) — 1 charges, 2 moves
+  id:10551329 at (69,25) — 1 charges, 6 moves
+  id:12058672 at (61,20) — 2 charges, 0 moves
+BUSY BUILDERS (1):
+  id:11665419 at (44,21) — 3 charges (no moves)

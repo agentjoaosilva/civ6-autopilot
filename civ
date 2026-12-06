@@ -1,0 +1,5 @@
+#!/bin/sh
+# One tool call: ./civ TOOL '{json}' | ./civ --tools | ./civ --schema NAME
+D=$(cd "$(dirname "$0")" && pwd)
+. "$D/scripts/env.sh"
+exec "$PY" -I "$D/c.py" "$@"

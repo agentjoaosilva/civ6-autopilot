@@ -1,0 +1,18 @@
+== Action Required (1) ==
+  * Unit available for promotion  -> Use: get_unit_promotions(unit_id=...) then promote_unit()
+
+== Notifications (14) ==
+  - Wonder Completed
+  - Wonder Completed
+  - Free City Petitions Civilization at (56,31)
+  - Wonder Completed
+  - Defeated! at (46,20)
+  - Defeated! at (63,26)
+  - Defeated!
+  - Scored Competition Begun
+  - Need More Housing
+  - City Starving!
+  - Need More Amenities
+  - Need More Housing
+  - Need More Amenities
+  - Command Units  -> Units have moves remaining — move them or use skip_remaining_units()

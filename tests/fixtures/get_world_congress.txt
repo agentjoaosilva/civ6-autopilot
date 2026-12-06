@@ -1,0 +1,6 @@
+World Congress: Next session in 19 turns
+Favor: 46
+
+  Heritage Organization — Outcome A (Writing): [ICON_Tourism] Tourism from Great Works of this type is doubled.
+  Luxury Policy — Outcome B (Whales): The chosen Luxury resource grants no [ICON_Amenities] Amenities.
+  Diplomatic Victory — Outcome A (Byzantium): Chosen Player gains 2 Diplomatic Victory points.

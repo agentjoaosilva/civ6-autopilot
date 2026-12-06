@@ -1,0 +1,23 @@
+Trade Routes: 15/16 active
+
+On route (15):
+  Trader (id:7340072) Rome -> Taruga (City-State) | Gold:10.1953125 Sci:1 Faith:2
+  Trader (id:6750234) Rome -> Fez (Domestic) | Food:4 Prod:4 Gold:3
+  Trader (id:10223654) Rome -> Preslav (City-State) | Prod:1 Gold:5 Faith:2 | Protestantism <- 0.5
+  Trader (id:7733271) Ostia -> Hamar (Norway) | Prod:1 Gold:12.625 Sci:1 Cul:1 | Protestantism -> 1.0
+  Trader (id:2555905) Ostia -> Rome (Domestic) | Food:4 Prod:5 Gold:1 | Protestantism -> 1.0
+  Trader (id:7405609) Ravenna -> Lugdunum (Domestic) | Food:3 Prod:3 Gold:2
+  Trader (id:12451872) Ravenna -> Taruga (City-State) | Gold:7 Sci:1 Faith:2
+  Trader (id:2752520) Ravenna -> Hamar (Norway) | Prod:1 Gold:13 Sci:1 Cul:1
+  Trader (id:2490383) Ravenna -> Rome (Domestic) | Food:4 Prod:5 Gold:2
+  Trader (id:4194314) Ravenna -> Fez (Domestic) | Food:4 Prod:4 Gold:2
+  Trader (id:10092586) Ravenna -> Sarpsborg (Norway) | Prod:1 Gold:8 Sci:1 | Protestantism <- 0.5
+  Trader (id:3342352) Ravenna -> Preslav (City-State) | Prod:1 Gold:7 Faith:2 | Protestantism <- 0.5
+  Trader (id:3407874) Ravenna -> Namsos (Norway) | Gold:6.1953125 Sci:1
+  Trader (id:6029332) Antium -> Hamar (Norway) | Prod:1 Gold:12.625 Sci:1 Cul:1
+  Trader (id:9437212) Fortaleza -> Fez (Domestic) | Food:4 Prod:4 Gold:4
+
+Idle (1):
+  Trader (id:9568281) at (52,18) — needs trade_route or teleport
+
+1 free route slot(s) — build/buy a Trader to fill.

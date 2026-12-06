@@ -1,0 +1,11 @@
+__pycache__/
+# local settings (copy .env.example to .env)
+.env
+# a separate Python environment (`uv sync` here)
+.venv/
+# runtime files: autopilot memory, perf log, game-data caches, bridge log (CIV6_VAR_DIR)
+var/
+bridge.log
+auto_state.json
+# manual backups
+*.bak*

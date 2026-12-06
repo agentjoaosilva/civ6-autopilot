@@ -1,0 +1,141 @@
+# Rome under Trajan: a gold economy into Domination. The plan in prose is trajan.md.
+# Merged over defaults.toml. Names are game database types (checked against the live game).
+# Gold amounts are Online-speed values; the autopilot scales them to the game's speed.
+
+[strategy]
+name = "Rome (Trajan): gold economy into Domination"
+doc = "trajan.md"
+civilization = "CIVILIZATION_ROME"
+leader = "LEADER_TRAJAN"           # the autopilot warns once if the game's leader is someone else
+
+[diary]                            # the server end_turn's diary (SEND)
+strategic = "Rome (Trajan): gold economy, Domination once the war test passes."
+planning = "Expand; Hub, Market, Encampment, Barracks in every city."
+
+[research]
+# The autopilot researches the cheapest available prerequisite of the first target not yet known
+# (prerequisites come from the game database). Bronze Working reveals Iron; Archery clears camps;
+# Currency starts the gold engine; Iron Working and Masonry make the Legion army.
+techs = [
+    "TECH_BRONZE_WORKING", "TECH_ARCHERY", "TECH_CURRENCY", "TECH_IRON_WORKING", "TECH_MASONRY",
+    "TECH_ENGINEERING", "TECH_CONSTRUCTION", "TECH_APPRENTICESHIP", "TECH_MACHINERY", "TECH_STIRRUPS",
+    "TECH_MILITARY_ENGINEERING", "TECH_CASTLES", "TECH_EDUCATION", "TECH_BANKING", "TECH_GUNPOWDER",
+    "TECH_METAL_CASTING", "TECH_MILITARY_SCIENCE", "TECH_ECONOMICS", "TECH_INDUSTRIALIZATION",
+    "TECH_STEEL", "TECH_REPLACEABLE_PARTS", "TECH_COMBUSTION", "TECH_ADVANCED_FLIGHT",
+    "TECH_ADVANCED_BALLISTICS", "TECH_COMBINED_ARMS", "TECH_COMPOSITES", "TECH_ROBOTICS",
+]
+# The first three are the Feudalism beeline (this plan's user rule): Foreign Trade and Political
+# Philosophy are on its path.
+civics = [
+    "CIVIC_FOREIGN_TRADE", "CIVIC_POLITICAL_PHILOSOPHY", "CIVIC_FEUDALISM", "CIVIC_MILITARY_TRAINING",
+    "CIVIC_MERCENARIES", "CIVIC_MEDIEVAL_FAIRES", "CIVIC_EXPLORATION", "CIVIC_GUILDS",
+    "CIVIC_MERCANTILISM", "CIVIC_THE_ENLIGHTENMENT", "CIVIC_COLONIALISM", "CIVIC_NATIONALISM",
+    "CIVIC_CIVIL_ENGINEERING", "CIVIC_MOBILIZATION", "CIVIC_IDEOLOGY", "CIVIC_TOTALITARIANISM",
+    "CIVIC_CAPITALISM", "CIVIC_RAPID_DEPLOYMENT", "CIVIC_GLOBALIZATION",
+]
+
+[government]
+# The autopilot stops the turn a government of the plan unlocks, so it is switched by hand (the first
+# switch after a new tier unlocks is free). Highest tier first.
+unlocks = [
+    { civic = "CIVIC_TOTALITARIANISM", tier = 3, switch_to = "Fascism" },
+    { civic = "CIVIC_EXPLORATION", tier = 2, switch_to = "Merchant Republic" },
+    { civic = "CIVIC_POLITICAL_PHILOSOPHY", tier = 1, switch_to = "Oligarchy for a Legion war, else Classical Republic" },
+]
+# Empty policy slots are refilled every turn (rule 7) with the first card here that fits.
+policies = [
+    "POLICY_ECOMMERCE", "POLICY_TRIANGULAR_TRADE", "POLICY_CARAVANSARIES",
+    "POLICY_THIRD_ALTERNATIVE", "POLICY_LEVEE_EN_MASSE", "POLICY_MILITARY_FIRST", "POLICY_GRANDE_ARMEE",
+    "POLICY_PROFESSIONAL_ARMY", "POLICY_FEUDAL_CONTRACT", "POLICY_AGOGE", "POLICY_MILITARY_RESEARCH",
+    "POLICY_SERFDOM", "POLICY_PUBLIC_WORKS", "POLICY_ECONOMIC_UNION", "POLICY_TOWN_CHARTERS",
+    "POLICY_FREE_MARKET", "POLICY_MARKET_ECONOMY",
+    "POLICY_RAJ", "POLICY_MERCHANT_CONFEDERATION", "POLICY_CHARISMATIC_LEADER", "POLICY_DIPLOMATIC_LEAGUE",
+    "POLICY_GOV_OLIGARCHY", "POLICY_GOV_MERCHANT_REPUBLIC", "POLICY_TRAVELING_MERCHANTS",
+    "POLICY_LAISSEZ_FAIRE", "POLICY_GOV_CLASSICAL_REPUBLIC",
+    "POLICY_VETERANCY", "POLICY_CONSCRIPTION", "POLICY_RETAINERS", "POLICY_DISCIPLINE",
+    "POLICY_COLONIZATION", "POLICY_URBAN_PLANNING",
+]
+
+[era_score]
+# Monumentality (INFRASTRUCTURE) through the Medieval era and while half the cities still lack a core
+# district in the Renaissance, then Reform the Coinage (ECONOMIC).
+dedications_early = ["INFRASTRUCTURE", "ECONOMIC"]
+dedications_late = ["ECONOMIC", "INFRASTRUCTURE"]
+early_through_era = 2              # 2 = Medieval
+
+[cities]
+target_cities = 12                 # settlers are trained and bought until this many cities exist
+core_districts = ["COMMERCIAL_HUB", "ENCAMPMENT"]
+# Gold kept back by era: Ancient, Classical, Medieval, Renaissance, Industrial on. A war chest before a
+# war is set aside by hand.
+reserve_by_era = [100, 100, 250, 250, 400]
+min_buy = 50                       # with less than this above the reserve, nothing is bought
+# Buildings bought with gold, by worth per gold: the Market adds a trade route, Library and University
+# keep science level (game 2 fell 24 techs behind), Barracks and Armory make better troops.
+buy_value = { BUILDING_MARKET = 4, BUILDING_STOCK_EXCHANGE = 4, BUILDING_BANK = 3, BUILDING_LIBRARY = 3, BUILDING_UNIVERSITY = 3, BUILDING_MILITARY_ACADEMY = 3, BUILDING_BARRACKS = 2, BUILDING_ARMORY = 2, BUILDING_MONUMENT = 2, BUILDING_GRANARY = 1, BUILDING_WORKSHOP = 1 }
+walls_buy_value = 5                # walls in a city with hostiles near
+behind_in_techs = 3                # this many techs behind the leader: the `behind` build steps apply
+
+# Build order: an idle city takes the first item it can build from the first step whose condition
+# holds (`when`, any of a list; default always). See strategies/README.md for the conditions.
+build = [
+    { items = ["REPAIR:*"] },
+    { when = "low_gold", items = ["BUILDING_MARKET", "DISTRICT_COMMERCIAL_HUB"] },
+    { when = "threatened", items = ["BUILDING_WALLS"] },     # a city without walls was razed by galleys
+    { when = "short_of_army", items = ["DEFENDERS"] },
+    { when = "no_scout", items = ["UNIT_SCOUT"] },
+    { when = "below_city_target", items = ["UNIT_SETTLER"] },
+    { items = ["BUILDING_MONUMENT"] },                       # the capital and conquered cities: Trajan's Column gives the rest one
+    { when = "needs_builder", items = ["UNIT_BUILDER"] },
+    { when = "free_trade_route", items = ["UNIT_TRADER"] },
+    { items = ["DISTRICT_COMMERCIAL_HUB", "BUILDING_MARKET"] },  # the core districts (population decides when the second fits)
+    { when = "capital", items = ["DISTRICT_GOVERNMENT", "BUILDING_GOV_WIDE"] },  # Ancestral Hall
+    { items = ["DISTRICT_ENCAMPMENT", "BUILDING_BARRACKS"] },
+    { when = "unhappy", items = ["BUILDING_ARENA", "DISTRICT_ENTERTAINMENT_COMPLEX"] },
+    { when = "housing_tight", items = ["DISTRICT_BATH", "DISTRICT_AQUEDUCT", "BUILDING_GRANARY", "BUILDING_SEWER", "DISTRICT_NEIGHBORHOOD"] },
+    { when = ["behind", "top_production"], items = ["DISTRICT_CAMPUS", "BUILDING_LIBRARY", "BUILDING_UNIVERSITY"] },
+    { items = ["BUILDING_BANK", "BUILDING_ARMORY", "BUILDING_STOCK_EXCHANGE", "BUILDING_MILITARY_ACADEMY"] },
+    { when = "capital", items = ["BUILDING_GOV_FAITH", "BUILDING_GOV_MILITARY"] },  # Grand Master's Chapel, War Department
+    { items = ["BUILDING_WORKSHOP", "BUILDING_FACTORY", "BUILDING_COAL_POWER_PLANT", "BUILDING_FOSSIL_FUEL_POWER_PLANT", "BUILDING_POWER_PLANT"] },
+    { when = "top_production", items = ["DISTRICT_INDUSTRIAL_ZONE"] },
+    { items = ["BUILDING_GRANARY", "BUILDING_WATER_MILL", "BUILDING_LIGHTHOUSE"] },
+    { items = ["DISTRICT_HARBOR", "DISTRICT_CAMPUS", "BUILDING_LIBRARY", "DISTRICT_THEATER", "DISTRICT_DIPLOMATIC_QUARTER"] },  # never idle
+    { items = ["PROJECT_ENHANCE_DISTRICT*"] },
+    { items = ["BUILDING_WALLS", "UNIT_BUILDER"] },
+]
+
+[trade]
+# Idle traders take the route with the best weighted yields (domestic routes count both ends).
+weights = { Food = 1.0, Prod = 1.3, Gold = 1.5, Sci = 0.6, Cul = 0.6, Faith = 0.3 }
+# Envoys go to the city-state closest to its next envoy bonus, these types first.
+city_state_priority = ["Trade", "Militaristic", "Industrial", "Scientific", "Cultural", "Religious"]
+
+[congress]
+# Diplomatic Victory gets B (-2 points) on the rival with the most points, with up to this many votes
+# (all the Favor there is). Other player resolutions are voted on us with A (Trade Policy +1 route,
+# Border Control culture bombs, Arms Control at our level), except these, where B suits a warmonger:
+# Migration Treaty +5 loyalty, Public Relations half grievances.
+diplo_votes = 5
+option_b = ["WC_RES_MIGRATION_TREATY", "WC_RES_PUBLIC_RELATIONS"]
+
+[governors]
+# Titles are appointed in this order; promotions follow `promotions`, then any left in `order`.
+order = ["GOVERNOR_THE_MERCHANT", "GOVERNOR_THE_DEFENDER", "GOVERNOR_THE_RESOURCE_MANAGER",
+         "GOVERNOR_THE_BUILDER", "GOVERNOR_THE_AMBASSADOR", "GOVERNOR_THE_EDUCATOR", "GOVERNOR_THE_CARDINAL"]
+promotions = [
+    "GOVERNOR_THE_MERCHANT", "GOVERNOR_THE_DEFENDER", "GOVERNOR_THE_RESOURCE_MANAGER",
+    "GOVERNOR_PROMOTION_RESOURCE_MANAGER_EXPEDITION", "GOVERNOR_PROMOTION_MERCHANT_HARBORMASTER",
+    "GOVERNOR_THE_BUILDER", "GOVERNOR_PROMOTION_GARRISON_COMMANDER",
+    "GOVERNOR_PROMOTION_ZONING_COMMISSIONER", "GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR",
+    "GOVERNOR_PROMOTION_MERCHANT_CONTRACTOR", "GOVERNOR_PROMOTION_RESOURCE_MANAGER_BLACK_MARKETEER",
+    "GOVERNOR_THE_AMBASSADOR", "GOVERNOR_THE_EDUCATOR", "GOVERNOR_THE_CARDINAL",
+    "GOVERNOR_PROMOTION_EMBRASURE",
+]
+# Where an idle governor goes: largest:<DISTRICT> (the biggest city with it), front (the city nearest a
+# threat, else the farthest from the capital), capital, ask (stop for a decision: Amani can go to a
+# city-state). Any other governor: the most productive free city.
+placement = { GOVERNOR_THE_MERCHANT = "largest:COMMERCIAL_HUB", GOVERNOR_THE_DEFENDER = "front", GOVERNOR_THE_RESOURCE_MANAGER = "capital", GOVERNOR_THE_AMBASSADOR = "ask" }
+
+[great_people]
+# Bought with faith, and with gold above twice the reserve, best first.
+classes = ["Great Merchant", "Great General", "Great Scientist", "Great Engineer", "Great Admiral"]

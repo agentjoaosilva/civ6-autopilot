@@ -1,0 +1,12 @@
+Turn 242 | Rome (Trajan) | Score: 905 | Prince
+Gold: 2546 (+392/turn) | Income: 564 | Maintenance: -172 (units: 96) | Science: 176.7 | Culture: 91.8 | Faith: 4039 | Favor: 46 (+4/turn)
+Research: Advanced Ballistics | Civic: Cold War
+Cities: 16 | Population: 163 | Units: 45 — 16 Trader, 9 Field Cannon, 8 Builder, 3 Infantry, 3 Man-At-Arms, 2 Pike and Shot, 1 Trebuchet, 1 Spec Ops, 1 Tank, 1 Great Engineer
+Explored: 32% of land (336/1028 tiles)
+Religion: NONE — all 3 slots filled (Portugal: Confucianism, Norway: Protestantism, Byzantium: Eastern Orthodoxy)
+Era: Future Era | Score: 114 (Dark: 129, Golden: 140) !! 15 short of avoiding Dark Age
+Rankings: Byzantium 1464 > Portugal 1257 > Rome 905 > Norway 813
+
+*** GAME OVER — DEFEAT ***
+Basil II of Byzantium won a Diplomatic victory.
+No further actions are possible.

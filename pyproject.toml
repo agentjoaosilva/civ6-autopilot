@@ -1,0 +1,16 @@
+[project]
+name = "civ6-autopilot"
+version = "0.1.0"
+description = "An autopilot, HTTP bridge and strategy playbook for playing Civilization VI through the civ6-mcp server"
+readme = "README.md"
+requires-python = ">=3.12"
+# Only the bridge needs these; the autopilot itself uses the standard library. By default everything
+# runs on civ6-mcp's own environment, which has them; `uv sync` here makes a separate .venv instead.
+dependencies = [
+    "mcp>=1.0",     # the MCP client the bridge uses to talk to civ-mcp (SDK 1 and 2 both work)
+    "starlette",
+    "uvicorn",
+]
+
+[tool.uv]
+package = false

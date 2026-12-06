@@ -1,0 +1,46 @@
+=== VICTORY PROGRESS ===
+
+Enabled: Science, Domination, Culture, Religious, Diplomatic
+
+SCIENCE VICTORY (launch 4 space projects = 50 VP)
+  Byzantium: 0/25 VP | 76 techs | 3 spaceport(s) [0/25]
+  Portugal: 0/25 VP | 75 techs | 4 spaceport(s) [0/25]
+  Norway: 0/25 VP | 54 techs | 0 spaceport(s) [0/25]
+  Rome: 0/25 VP | 47 techs | 0 spaceport(s) [0/25] <--
+
+  YOUR SPACE PROJECT CHAIN:
+    [LOCKED] Launch Earth Satellite -- requires Rocketry (NEED)
+    [LOCKED] Launch Moon Landing -- requires Satellites (NEED)
+    [LOCKED] Launch Exoplanet Expedition -- requires Offworld Mission (NEED)
+
+DOMINATION (own all original capitals)
+  Rome: holds own capital | military 1379 <--
+  Portugal: holds own capital | military 1362
+  Norway: holds own capital | military 519
+  Byzantium: holds own capital | military 1866
+
+CULTURE (your tourists > every civ's domestic tourists)
+  Our domestic tourists: 64
+  vs Portugal: 2/228 tourists (need 226 more)
+  vs Norway: 4/34 tourists (need 30 more)
+  vs Byzantium: 3/605 tourists (need 602 more)
+
+RELIGION (your religion majority in all civs — slots: 4/3)
+  Rome: majority=none | 0 cities converted <--
+  Portugal: majority=Orthodoxy (FOUNDED: Confucianism) | 0 cities converted
+  Norway: majority=none (FOUNDED: Protestantism) | 9 cities converted
+  Byzantium: majority=Orthodoxy (FOUNDED: Eastern Orthodoxy) | 43 cities converted
+  !! All 3 religion slots filled — no more Great Prophets available
+
+DIPLOMATIC (20 VP from World Congress)
+  Byzantium: 21/20 VP
+  Portugal: 16/20 VP
+  Norway: 13/20 VP
+  Rome: 3/20 VP <--
+
+SCORE (highest at turn 500)
+  Byzantium: 1464
+  Portugal: 1257
+  Rome: 905 <--
+  Norway: 813
+

@@ -1,0 +1,50 @@
+# Autopilot settings every strategy shares: the numbers behind the user rules (PLAYBOOK.md), the
+# victory watch, and game data. A strategy file (strategies/<name>.toml) is merged over this one: it
+# adds its plan and may override any value here. The format is described in strategies/README.md.
+# Gold amounts are Online-speed values; the autopilot scales them to the game's speed.
+
+[civilians]
+danger = 2                  # rule 1: a builder or settler this close to a hostile unit is pulled back
+
+[army]
+camp_range = 12             # rule 9: barbarian camps this close to one of our cities are hunted
+camp_group = 3              # rule 12: hunters gather 2 tiles out and attack together once this many are there
+melee_min_hp = 30           # rule 13: a melee attack must leave the attacker this healthy
+# Army size: one unit per city (rule 10), plus up to `escorts` settler escorts (rule 2), plus more while
+# hostiles or barbarian camps are near. `t 'ARMY goal N'` raises it for a war.
+escorts = 2
+extra_when_threatened = 2
+extra_when_camps_near = 2
+
+[cities]
+walls_threat_radius = 4     # walls come first in a city with hostiles this close (and are bought there)
+low_gold_income = 8         # gold per turn below this: Market and Commercial Hub first, if the build order says so
+top_production_cities = 3   # the cities a build step's `top_production` condition means
+max_settlers = 2            # settlers trained or waiting at once
+min_pop_for_settler = 2     # a city trains settlers and traders from this size
+
+[trade]
+quest_bonus = 4             # score added to a trade route that completes a city-state quest
+
+[great_people]
+faith_min = 100             # faith below this buys no Great Person (or land unit)
+gold_min = 300              # gold above the reserves below this buys no Great Person
+gold_reserves = 2           # Great People are bought with gold above this many times the reserve
+
+[era_score]
+dedication_at_war = "MILITARY"   # To Arms! goes first while at war
+# offered dedications taken when none of the strategy's choices is offered (then anything offered)
+dedications_fallback = ["MILITARY", "SCIENTIFIC", "INDUSTRIAL", "EXPLORATION", "CULTURAL", "RELIGIOUS"]
+
+[watch]
+every = 5                   # turns between victory watches (get_victory_progress)
+tech_alert = 8              # a rival this many techs ahead stops the autopilot
+dvp_alert = 6               # a rival this many diplomatic victory points short of the goal stops it
+meet_all_era = 2            # from this era (2 = Medieval) an unmet civ stops it
+turn_limit_alert = 20       # the last this many turns before the turn limit stop it
+# how much worse an alert must get before it stops the autopilot again (otherwise it only warns)
+restop_step = { tech = 4, dvp = 2, space = 1, religion = 1, turns = 15, unmet = 1 }
+
+[government]
+# game data: the tier of each government (a stop names a government only if it is a higher tier)
+tiers = { GOVERNMENT_CHIEFDOM = 0, GOVERNMENT_AUTOCRACY = 1, GOVERNMENT_OLIGARCHY = 1, GOVERNMENT_CLASSICAL_REPUBLIC = 1, GOVERNMENT_MONARCHY = 2, GOVERNMENT_THEOCRACY = 2, GOVERNMENT_MERCHANT_REPUBLIC = 2, GOVERNMENT_FASCISM = 3, GOVERNMENT_COMMUNISM = 3, GOVERNMENT_DEMOCRACY = 3 }
