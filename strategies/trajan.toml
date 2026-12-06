@@ -44,7 +44,8 @@ unlocks = [
     { civic = "CIVIC_EXPLORATION", tier = 2, switch_to = "Merchant Republic" },
     { civic = "CIVIC_POLITICAL_PHILOSOPHY", tier = 1, switch_to = "Oligarchy for a Legion war, else Classical Republic" },
 ]
-# Empty policy slots are refilled every turn (rule 7) with the first card here that fits.
+# Empty policy slots are refilled every turn, and obsolete cards replaced the turn a civic completes (rule 7),
+# with the first card here that fits and isn't obsolete.
 policies = [
     "POLICY_ECOMMERCE", "POLICY_TRIANGULAR_TRADE", "POLICY_CARAVANSARIES",
     # loyalty and amenities before gold: a city near big rival cities, short of luxuries, nearly flipped
