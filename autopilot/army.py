@@ -93,9 +93,9 @@ def _combat_lua():
     return units
 
 
-def melee_safe(u, x, y):
+def melee_safe(u, x, y, min_hp=None):
     """User rule: no suicide attacks. A melee attack goes ahead only if the game's combat estimate
-    leaves the attacker with MELEE_MIN_HP. Ranged attacks take no damage."""
+    leaves the attacker with MELEE_MIN_HP (or min_hp). Ranged attacks take no damage."""
     if u.get("rs", 0) > 0:
         return True
     try:
@@ -108,7 +108,7 @@ def melee_safe(u, x, y):
         return False
     if not est:
         return False
-    if u["hp"] - est.est_damage_to_attacker >= plan.MELEE_MIN_HP:
+    if u["hp"] - est.est_damage_to_attacker >= (plan.MELEE_MIN_HP if min_hp is None else min_hp):
         return True
     warn(f"{u['name']} {u['id']} skips attack on ({x},{y}): est -{est.est_damage_to_attacker} of {u['hp']} HP")
     return False
