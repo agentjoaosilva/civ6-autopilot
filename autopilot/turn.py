@@ -146,6 +146,7 @@ def plan_and_act():
     with perf.phase("watch"):
         watch.victory_watch()
     notices(ar)
+    R.mem["pass_turn"] = f["turn"]  # REVIEW calls builders and settlers left with moves after a pass idle
     with perf.phase("memory"):
         core.save_memory()
     return ov, info, {"cities": len(cities), "units": len(units)}

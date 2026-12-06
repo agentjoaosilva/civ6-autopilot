@@ -76,6 +76,13 @@ KNOWN = ('local p=Players[Game.GetLocalPlayer()]; local t=p:GetTechs(); local c=
          'for r in GameInfo.Technologies() do if t:HasTech(r.Index) then print("H|"..r.TechnologyType) end end '
          'for r in GameInfo.Civics() do if c:HasCivic(r.Index) then print("H|"..r.CivicType) end end')
 
+# the policy card in each slot and whether the game marks it obsolete (true, false, or ? when it can't
+# tell): an obsolete card stays in its slot, and get_policies doesn't say so
+SLOTTED_POLICIES = ('local c=Players[Game.GetLocalPlayer()]:GetCulture() '
+                    'for s=0,c:GetNumPolicySlots()-1 do local i=c:GetSlotPolicy(s) if i>=0 then '
+                    'local p=GameInfo.Policies[i] local ok,o=pcall(function() return c:IsPolicyObsolete(p.Hash) end) '
+                    'print("POL|"..s.."|"..p.PolicyType.."|"..(ok and tostring(o) or "?")) end end')  # ingame
+
 # unit classes (gamedata.py): promotion class, domain, formation class, melee, ranged and bombard strength
 UNITS = ('for r in GameInfo.Units() do print("U|"..r.UnitType.."|"..tostring(r.PromotionClass).."|"'
          '..r.Domain.."|"..tostring(r.FormationClass).."|"..r.Combat.."|"..r.RangedCombat.."|"..r.Bombard) end')

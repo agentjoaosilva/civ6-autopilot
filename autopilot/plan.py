@@ -83,6 +83,9 @@ FIELDS = {
     "TURN_LIMIT_ALERT": ("watch", "turn_limit_alert", True),
     "LOYALTY_WARN_TURNS": ("watch", "loyalty_turns", True),
     "WATCH_STEP": ("watch", "restop_step", True),
+    # [review]: t REVIEW
+    "REVIEW_GOLD_BANKED": ("review", "gold_banked", True),
+    "REVIEW_FAITH_BANKED": ("review", "faith_banked", True),
 }
 
 # Conditions a build step may name in `when` (cities.CONDITIONS implements them).

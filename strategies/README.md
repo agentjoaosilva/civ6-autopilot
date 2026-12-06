@@ -142,5 +142,5 @@ An idle city takes the first item it can build from the steps whose condition ho
 | `faith_min` | 100 | The least faith worth spending on a Great Person or a land unit. |
 | `gold_min`, `gold_reserves` | 300, 2 | Great People are bought with the gold above `gold_reserves` times the reserve, once that spare gold reaches `gold_min`. |
 
-### `[civilians]`, `[army]` and `[watch]`
-The numbers behind the user rules and the victory watch, in [defaults.toml](defaults.toml), with a comment on each. A strategy may override them, for example a larger `escorts` count for a wide plan or a lower `tech_alert` for a science plan.
+### `[civilians]`, `[army]`, `[watch]` and `[review]`
+The numbers behind the user rules, the victory watch and `t REVIEW` (`[review]`: the gold above the reserve and the faith it calls banked), in [defaults.toml](defaults.toml), with a comment on each. A strategy may override them, for example a larger `escorts` count for a wide plan or a lower `tech_alert` for a science plan.

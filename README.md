@@ -71,6 +71,7 @@ A strategy is `strategies/<name>.toml` (the autopilot's settings: research order
 | `STATE` / `FULL` | A compact state (overview, units that need a look, threats, one line per city) / every unit and city. |
 | `AUTO [n]` | The autopilot for up to n turns (default 1). Stops before ending a turn when something needs a decision. |
 | `DRY` | One autopilot pass that only prints its decisions. |
+| `REVIEW` | The facts for the playbook's "Every 5 turns" review in one printout, one line per item, `!!` on what needs action: rivals near a victory, the tech gap, unmet civs, banked gold and faith, trade routes, garrisons, repairs, unqueued buildings and districts, idle units, loyalty, the government, policy slots, era score. Takes no game action. |
 | `END [note]` | A fast end turn: answers simple AI diplomacy, queues World Congress votes, sends end turn and waits for the next turn. Then `STATE`. |
 | `SEND [note]` | The server's full `end_turn` (diary, turn events, autosave). Then `STATE`. |
 | `POP` | `dismiss_popup` through the lock-free endpoint, for a hung turn. Never while AI diplomacy is on screen. |

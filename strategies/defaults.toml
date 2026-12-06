@@ -50,6 +50,12 @@ loyalty_turns = 8           # a city this many turns or fewer from flipping (los
 # how much worse an alert must get before it stops the autopilot again (otherwise it only warns)
 restop_step = { tech = 4, dvp = 2, space = 1, religion = 1, turns = 15, unmet = 1 }
 
+[review]
+# `t REVIEW` marks gold and faith as banked past these (the playbook spends both every turn: every game
+# so far ended with thousands unspent). Online values, scaled to the game's speed.
+gold_banked = 500           # gold above the reserve (cities.reserve_by_era)
+faith_banked = 500          # faith
+
 [government]
 # game data: the tier of each government (a stop names a government only if it is a higher tier)
 tiers = { GOVERNMENT_CHIEFDOM = 0, GOVERNMENT_AUTOCRACY = 1, GOVERNMENT_OLIGARCHY = 1, GOVERNMENT_CLASSICAL_REPUBLIC = 1, GOVERNMENT_MONARCHY = 2, GOVERNMENT_THEOCRACY = 2, GOVERNMENT_MERCHANT_REPUBLIC = 2, GOVERNMENT_FASCISM = 3, GOVERNMENT_COMMUNISM = 3, GOVERNMENT_DEMOCRACY = 3 }
