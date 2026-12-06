@@ -121,7 +121,7 @@ The autopilot's victory watch reads `get_victory_progress` every 5 turns and sto
 - Every city: the strategy's core districts queued or built? Any city not growing? Check its food and sea tiles. Any idle builder or settler?
 - Civics against techs, and our tech count against the leader's.
 - `get_policies`: empty or obsolete slots after new civics (rule 7).
-- Era score against the Golden Age threshold.
+- Era score against the Golden Age threshold, and every rival's age: a rival in a Dark Age is the next target (see the war test).
 - Loyalty in every city, above all new ones near a rival (see Loyalty).
 
 ## The war test: when to go hostile
@@ -135,6 +135,8 @@ Declare war only when **all** of these hold, and once they do, go: AIs out-resea
    - Better when available: Golden Age War (To Arms!), Colonial (target two eras behind, half grievances), Territorial (Mobilization, 25% fewer), Ideological (Ideology, half), Retribution (broken promise, half), and Protectorate, Reconquest or Liberation (no grievances for those cities).
 6. **Not a friend or ally:** don't declare friendship with the next target. Attacking a friend or ally can trigger a Betrayal emergency.
 7. **Reachable:** the target's original capital is within about 10 tiles of a staging city with an Encampment, or we have the navy to land there.
+
+**Timing: strike a rival in a Dark Age** (user rule). Its cities lose loyalty and are easier to flip or hold once taken, all the more against our own Golden Age. At each new era, read every rival's age in the ingame context: `Game.GetEras():HasDarkAge(pid)` / `HasGoldenAge(pid)`. A war target entering a Dark Age moves the war forward, and the next target is the rival in a Dark Age.
 
 Make peace once the game allows it when:
 - a second civ declares war on us,
