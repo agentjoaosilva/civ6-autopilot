@@ -18,7 +18,7 @@ os.environ.update(CIV6_ENV_FILE=os.path.join(TMP, "none.env"), CIV6_STRATEGY="tr
                   CIV6_STRATEGY_DIR=os.path.join(ROOT, "strategies"))
 sys.path.insert(0, ROOT)
 from autopilot import (cities, civilians, client, config, core, endturn, gamedata, lua, parse, perf,  # noqa: E402
-                       plan, research, watch)
+                       plan, research, turn, watch)
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 CANNED, CALLS, FAILED = {}, [], []
@@ -153,6 +153,30 @@ check("watch: the same standing only warns", not R.needs and len(R.warns) == 5, 
 reset(mem={"watch_turn": 240})
 watch.victory_watch()
 check("watch: runs every WATCH_EVERY turns", not [c for c in CALLS if c[0] == "get_victory_progress"], CALLS)
+
+# ================================================================ stops
+
+
+def ostia(flips):
+    """A get_cities line of a city losing loyalty (the format civ6-mcp's narrator writes)."""
+    loyalty = f" | !! Loyalty: 40/100 (-5.0/turn, flips in {flips} turns)" if flips else ""
+    return ("  Ostia (pop 3) at (60,13) — Food 4 Prod 2 Gold 3 Sci 1 Cul 1 | Housing 5 Amenities -1 | "
+            f"Growth: STAGNANT (+0.0 food/t) | Building: UNIT_BUILDER (4 turns) | Gar:WARRIOR{loyalty} [id:262147]")
+
+
+reset(mem={})
+turn.loyalty_stops(ostia(9) + "\n" + ostia(0))
+check("loyalty: no stop more than loyalty_turns from flipping", not R.needs and not R.warns, (R.needs, R.warns))
+turn.loyalty_stops(ostia(8))
+check("loyalty: a city loyalty_turns from flipping stops",
+      R.needs == ["Ostia loses loyalty (40, -5.0/turn): flips in 8 turns"], R.needs)
+turn.loyalty_stops(ostia(8))
+check("loyalty: the same countdown only warns", len(R.needs) == 1 and len(R.warns) == 1, (R.needs, R.warns))
+turn.loyalty_stops(ostia(7))
+check("loyalty: a shorter countdown stops again", len(R.needs) == 2, R.needs)
+turn.loyalty_stops(ostia(0))
+turn.loyalty_stops(ostia(8))
+check("loyalty: a city that recovered stops again when it slides back", len(R.needs) == 3, R.needs)
 
 # ================================================================ governors
 

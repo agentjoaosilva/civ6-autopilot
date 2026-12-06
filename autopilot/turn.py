@@ -15,6 +15,27 @@ from .core import R, need, pos, warn
 HANDLED = ("Policy Slot", "Unit Captured", "Spy", "Dedication", "WORLD_CONGRESS_RESULTS", "Discussion", "overnor",
            "Technology", "Civic", "Production", "Great Person", "nvoy", "romotion", "Command Units", "Trade",
            "Builder", "Settle", "World Congress", "Changing Governments")  # research raises its own stop
+# a get_cities line of a city losing loyalty: "  Ostia (pop 3) ... | !! Loyalty: 28/100 (-4.7/turn, flips in 6 turns)"
+LOYALTY = re.compile(r"^\s*(\S[^(]*?) \(pop.*Loyalty: ([\d.]+)/100 \(([-\d.]+)/turn, flips in (\d+) turns")
+
+
+def loyalty_stops(cities_text):
+    """A city losing loyalty flips to a free city: governor, garrison + Limitanei, amenities, growth.
+    Stops when a city is LOYALTY_WARN_TURNS or fewer from flipping, and again only when its countdown
+    gets shorter. A city that recovers is forgotten, so it stops again if it slides back."""
+    seen, now = R.mem.get("loyalty_stops", {}), {}
+    for line in cities_text.splitlines():
+        m = LOYALTY.search(line)
+        if not m or int(m.group(4)) > plan.LOYALTY_WARN_TURNS:
+            continue
+        name, left = m.group(1), int(m.group(4))
+        msg = f"{name} loses loyalty ({m.group(2)}, {m.group(3)}/turn): flips in {left} turns"
+        if left < seen.get(name, 99):
+            need(msg)
+        else:
+            warn(msg)
+        now[name] = left
+    R.mem["loyalty_stops"] = now
 
 
 def stop_checks(cities, ar, info):
@@ -27,18 +48,7 @@ def stop_checks(cities, ar, info):
     if lost and prev:
         need(f"lost {len(lost)} city(ies)")
     R.mem["city_hp"] = {str(c["id"]): c["hp"] for c in cities}
-    # a city losing loyalty flips to a free city: governor, garrison + Limitanei, amenities, growth
-    for line in core.cities_text().splitlines():
-        m = re.search(r"^\s*(\S[^(]*?) \(pop.*Loyalty: ([\d.]+)/100 \(([-\d.]+)/turn, flips in (\d+) turns", line)
-        if m and int(m.group(4)) <= plan.LOYALTY_WARN_TURNS:
-            name, left = m.group(1), int(m.group(4))
-            msg = f"{name} loses loyalty ({m.group(2)}, {m.group(3)}/turn): flips in {left} turns"
-            seen = R.mem.setdefault("loyalty_stops", {})
-            if left < seen.get(name, 99):  # stop again only when the countdown gets shorter
-                need(msg)
-            else:
-                warn(msg)
-            seen[name] = left
+    loyalty_stops(core.cities_text())
     w = core.wars()
     if w != R.mem.get("wars", []):
         need(f"wars changed: {R.mem.get('wars', [])} -> {w}")
