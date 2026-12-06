@@ -149,6 +149,7 @@ Make peace once the game allows it when:
 Peace teleports every unit inside the other civ's borders back to our territory, so finish captures before signing.
 
 ## Fighting a war
+- **Mobilize before declaring** (user rule): march the whole army into formation at one staging point next to the target (siege, melee screen, ranged) before the declaration, so it strikes on the first turn of the war. Units converging on one place read as an attack coming, to the AI as well: the target reinforces, so keep the staging short and declare as soon as the army is in place.
 - **Objective:** an original capital counts toward a Domination victory. Take it first, then the civ's other cities (rule 16): a civ with no cities left is out of the game for good.
   - Never raze: razing adds grievances. Original capitals can't be razed anyway.
   - Leave city-states alone unless one blocks the way to a capital: capturing one can trigger a City-State emergency, and we lose our envoys there.
