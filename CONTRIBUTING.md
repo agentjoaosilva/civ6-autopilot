@@ -20,7 +20,7 @@ Remove anything personal before you paste: paths often contain your user name. N
 ## Sending a change
 Small fixes can go straight to a pull request. For a bigger change, such as a new command, a new setting or a change to how the autopilot decides, open an issue first to agree on the approach.
 
-1. Fork the repo and create a branch.
+1. Fork the repo and create a branch named for the change's reason: `fix/<topic>` for code, tests, tools or docs, `playbook/<topic>` for a lesson (see Adding a lesson).
 2. Make the change, following the rules below.
 3. Run the offline tests. They need no game and no bridge, and any Python 3.12 or later will do:
    ```sh
@@ -39,7 +39,7 @@ Small fixes can go straight to a pull request. For a bigger change, such as a ne
 - **Docs:** keep `README.md` (commands and settings), `./t HELP` and `strategies/README.md` (strategy keys) in step with the change.
 - **Files** use LF line endings (`.gitattributes` sees to it). `t`, `civ` and `scripts/*.sh` stay executable; on Windows, add a new script with `git add --chmod=+x`.
 - **Nothing personal or local:** no `.env`, `var/`, logs or saves, and no user names, emails or absolute paths.
-- **Commits:** a short summary line, then what changed and why.
+- **Commits:** a short summary line, then what changed and why. A fix and a lesson go in separate commits and separate pull requests, so the history shows why each change was made.
 
 ## Adding a strategy
 A strategy is two files: `strategies/<name>.toml` for the autopilot and `strategies/<name>.md`, the plan for the player. [strategies/README.md](strategies/README.md) gives the format and the steps. In short:

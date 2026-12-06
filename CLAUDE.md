@@ -26,12 +26,12 @@ The user wants every finding saved in this repo, not in notes elsewhere:
   - A lesson about one plan goes in `strategies/<name>.md`.
   - A change to what the autopilot does for that plan goes in `strategies/<name>.toml`.
 - **How:** write the lesson, not the story. No turn numbers, no names of one game's rivals, no record of single deals; a short clause of evidence is fine. Give turn counts at Online speed.
-- **Commit** the change, in the same session.
+- **Commit** it on the `playbook` branch, in the same session (see Committing).
 
 ## Changing the code
 - Fix autopilot bugs when they cost the game something. Don't let tooling crowd out playing.
 - After a change, run the offline tests (no game needed): `../civ6-mcp/.venv/Scripts/python.exe -I tests/test_offline.py`. When a tool's output format changed, refresh its fixture in `tests/fixtures/` from the live game.
-- A bug in civ6-mcp itself: fix it in the civ6-mcp checkout on `main`, with a test. Run its tests there (`.venv/Scripts/python.exe -m pytest tests`), then commit and push. Until upstream has the fix, list it under Compatibility in `README.md`.
+- A bug in civ6-mcp itself: fix it in the civ6-mcp checkout on `main`, with a test. Run its tests there (`.venv/Scripts/python.exe -m pytest tests`), then commit; push only once the user approves. Until upstream has the fix, list it under Compatibility in `README.md`.
 - **No hardcoded values in code:**
   - Paths, hosts, ports and timeouts come from `autopilot/config.py` (`.env`). Document a new setting in `.env.example` and `README.md`.
   - Plan choices (orders, thresholds, priorities) belong in the strategy files. A key a strategy may set must be listed in `plan.FIELDS` and in `strategies/README.md`.
@@ -40,3 +40,18 @@ The user wants every finding saved in this repo, not in notes elsewhere:
 - Files use LF line endings, and `t`, `civ` and `scripts/*.sh` stay executable.
 - Never commit `.env`, `var/` or anything personal: the repo is public.
 - [CONTRIBUTING.md](CONTRIBUTING.md) repeats these rules for people: when one changes, change both.
+
+## Committing
+Never commit straight to `main`. Each commit goes on one of two branches, by its reason, so the history shows why it was made:
+- `playbook`: a lesson. `PLAYBOOK.md`, `strategies/<name>.md`, the plan choices in `strategies/<name>.toml`, and a test that only checks those choices.
+- `fix`: everything else: code, tests, tools and docs.
+
+A change with both parts is two commits, the fix first. From `main`, with the change not yet committed:
+```sh
+git switch -c fix                 # or playbook
+git add <files> && git commit     # a short summary line, then what changed and why
+git switch main && git merge --no-ff --log fix && git branch -d fix
+```
+Merge before you start the other branch and before the session ends, so no work waits on a branch.
+
+**Never push**, here or in civ6-mcp, unless the user approves that push.
