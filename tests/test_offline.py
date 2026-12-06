@@ -18,7 +18,7 @@ os.environ.update(CIV6_ENV_FILE=os.path.join(TMP, "none.env"), CIV6_STRATEGY="tr
                   CIV6_STRATEGY_DIR=os.path.join(ROOT, "strategies"))
 sys.path.insert(0, ROOT)
 from autopilot import (cities, civilians, client, config, core, endturn, gamedata, lua, parse, perf,  # noqa: E402
-                       plan, research, watch)
+                       plan, research, turn, watch)
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 CANNED, CALLS, FAILED = {}, [], []
@@ -124,12 +124,16 @@ check("victory: us and science", v["me"] == "Rome" and v["techs"]["Rome"] == 47 
 check("victory: diplomatic", v["dvp"] == {"Byzantium": 21, "Portugal": 16, "Norway": 13, "Rome": 3}
       and v["dvp_goal"] == 20, v["dvp"])
 check("victory: religion", v["religion"]["Byzantium"] == ("Orthodoxy", "Eastern Orthodoxy", 43), v["religion"])
+check("victory: the science goal comes from the rows, not the header's 50", v["space_goal"] == 25, v["space_goal"])
 
 # ================================================================ victory watch
 
 kinds = sorted((k, c) for k, c, _, _ in watch.standing(v, 242, 0))
 check("watch: alerts", kinds == [("dvp", "Byzantium"), ("dvp", "Portugal"), ("space", "Byzantium"),
                                  ("space", "Portugal"), ("tech", "Byzantium")], kinds)
+space = [m for k, c, _, m in watch.standing(v, 242, 0) if k == "space" and c == "Portugal"]
+check("watch: the space race alert shows the goal", space == ["Portugal is on the space race (0/25 VP, 4 spaceports)"],
+      space)
 check("watch: turn limit near", any(k == "turns" for k, *_ in watch.standing(v, 240, 250)))
 check("watch: unmet civs", ("unmet", "") in [(k, c) for k, c, _, _ in watch.standing(v, 242, 0, 1)])
 reset(mem={})
@@ -153,6 +157,34 @@ check("watch: the same standing only warns", not R.needs and len(R.warns) == 5, 
 reset(mem={"watch_turn": 240})
 watch.victory_watch()
 check("watch: runs every WATCH_EVERY turns", not [c for c in CALLS if c[0] == "get_victory_progress"], CALLS)
+
+# ================================================================ stops
+
+
+def ostia(flips):
+    """A get_cities line of a city losing loyalty (the format civ6-mcp's narrator writes)."""
+    loyalty = f" | !! Loyalty: 40/100 (-5.0/turn, flips in {flips} turns)" if flips else ""
+    return ("  Ostia (pop 3) at (60,13) — Food 4 Prod 2 Gold 3 Sci 1 Cul 1 | Housing 5 Amenities -1 | "
+            f"Growth: STAGNANT (+0.0 food/t) | Building: UNIT_BUILDER (4 turns) | Gar:WARRIOR{loyalty} [id:262147]")
+
+
+reset(mem={})
+turn.loyalty_stops(ostia(9) + "\n" + ostia(0))
+check("loyalty: no stop more than loyalty_turns from flipping", not R.needs and not R.warns, (R.needs, R.warns))
+turn.loyalty_stops(ostia(8))
+check("loyalty: a city loyalty_turns from flipping stops",
+      R.needs == ["Ostia loses loyalty (40, -5.0/turn): flips in 8 turns"], R.needs)
+turn.loyalty_stops(ostia(8))
+check("loyalty: the same countdown only warns", len(R.needs) == 1 and len(R.warns) == 1, (R.needs, R.warns))
+turn.loyalty_stops(ostia(7))
+check("loyalty: a shorter countdown stops again", len(R.needs) == 2, R.needs)
+turn.loyalty_stops(ostia(0))
+turn.loyalty_stops(ostia(8))
+check("loyalty: a city that recovered stops again when it slides back", len(R.needs) == 3, R.needs)
+reset(mem={})
+turn.notices(["Consider Changing Governments", "Choose a Pantheon", "Policy Slot Available"])
+check("notices: a government change warns on every pass, an unhandled notice stops",
+      R.warns == ["Consider Changing Governments"] and R.needs == ["Choose a Pantheon"], (R.warns, R.needs))
 
 # ================================================================ governors
 

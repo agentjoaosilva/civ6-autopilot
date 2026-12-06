@@ -25,10 +25,12 @@ def standing(v, turn, max_turns, unmet=0):
         gap = v["techs"][lead] - v["techs"][me]
         if gap >= plan.TECH_ALERT:
             alerts.append(("tech", lead, gap, f"{lead} is {gap} techs ahead"))
+    of = f"/{v['space_goal']}" if v.get("space_goal") else ""  # the game's goal, which can be 25 or 50
     for civ, vp in v["space"].items():
         ports = v["ports"].get(civ, 0)
         if civ != me and (vp or ports):
-            alerts.append(("space", civ, vp * 10 + ports, f"{civ} is on the space race ({vp} VP, {ports} spaceports)"))
+            alerts.append(("space", civ, vp * 10 + ports,
+                           f"{civ} is on the space race ({vp}{of} VP, {ports} spaceports)"))
     goal = v["dvp_goal"]
     for civ, pts in v["dvp"].items():
         if civ != me and pts >= goal - plan.DVP_ALERT:
