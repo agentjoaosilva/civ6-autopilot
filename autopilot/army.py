@@ -207,6 +207,29 @@ def do_standby(units, threats, cities, busy=()):
                   f"{u['name']} {u['id']} -> garrison city {ct}")
         if now_at(out) == ct:
             act("unit_action", {"unit_id": u["id"], "action": "fortify"}, f"{u['name']} {u['id']} fortifies {ct}")
+    # rule 10: a city held by a melee unit calls the nearest free ranged unit beside it; do_swaps puts
+    # it inside next turn (melee units sat inside walls while archers stood in the open)
+    for ct in city_tiles:
+        inside = [u for u in land if pos(u) == ct and not is_siege(u["type"])]
+        if not inside or any(u["rs"] > 0 for u in inside):
+            continue
+        if any(u["rs"] > 0 and hexdist(pos(u), ct) == 1 for u in land):
+            continue  # one is already beside it: the swap takes it in
+        ranged = sorted((hexdist(pos(u), ct), u["id"], u) for u in free
+                        if u["rs"] > 0 and not is_siege(u["type"]) and pos(u) not in city_tiles
+                        and hexdist(pos(u), ct) <= 8)
+        if not ranged:
+            continue
+        u = ranged[0][2]
+        spots = sorted((t for t in neighbors(ct) if t not in occupied), key=lambda t: (hexdist(pos(u), t), t))
+        for t in spots[:4]:
+            out = act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
+                      f"{u['name']} {u['id']} -> beside melee-held city {ct} at {t}")
+            if "Error" in str(out) and "now_at" not in str(out):
+                continue
+            occupied.add(t)
+            free.remove(u)
+            break
     for u in free:
         p = pos(u)
         if p in city_tiles:

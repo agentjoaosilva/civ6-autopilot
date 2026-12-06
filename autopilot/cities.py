@@ -66,9 +66,9 @@ def build_ctx(cities, units, threats, facts, ov, trade_free, left_tasks, n_build
 
 
 def defender_order(ctx):
-    """Unit types to train or buy as defenders, best first: melee, unless ranged units are fewer
-    than half the melee ones."""
-    if 2 * ctx["n_ranged"] < ctx["n_melee"]:
+    """Unit types to train or buy as defenders, best first: ranged until there is one per city (rule 10:
+    ranged units hold the city centers) and at least half as many as melee, then melee."""
+    if 2 * ctx["n_ranged"] < ctx["n_melee"] or ctx["n_ranged"] < ctx.get("n_cities", 0):
         return gamedata.ranged() + gamedata.melee()
     return gamedata.melee() + gamedata.ranged()
 
