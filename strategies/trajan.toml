@@ -74,7 +74,8 @@ reserve_by_era = [100, 100, 250, 250, 400]
 min_buy = 50                       # with less than this above the reserve, nothing is bought
 # Buildings bought with gold, by worth per gold: the Market adds a trade route, Library and University
 # keep science level (game 2 fell 24 techs behind), Barracks and Armory make better troops.
-buy_value = { BUILDING_MARKET = 4, BUILDING_STOCK_EXCHANGE = 4, BUILDING_BANK = 3, BUILDING_LIBRARY = 3, BUILDING_UNIVERSITY = 3, BUILDING_MILITARY_ACADEMY = 3, BUILDING_BARRACKS = 2, BUILDING_ARMORY = 2, BUILDING_MONUMENT = 2, BUILDING_GRANARY = 1, BUILDING_WORKSHOP = 1 }
+# late-game buildings too: gold piled past 3000 while only the early list could be bought
+buy_value = { BUILDING_MARKET = 4, BUILDING_STOCK_EXCHANGE = 4, BUILDING_BANK = 3, BUILDING_LIBRARY = 3, BUILDING_UNIVERSITY = 3, BUILDING_MILITARY_ACADEMY = 3, BUILDING_BARRACKS = 2, BUILDING_ARMORY = 2, BUILDING_MONUMENT = 2, BUILDING_GRANARY = 1, BUILDING_WORKSHOP = 1, BUILDING_RESEARCH_LAB = 4, BUILDING_FACTORY = 2, BUILDING_POWER_PLANT = 2, BUILDING_COAL_POWER_PLANT = 2, BUILDING_FOSSIL_FUEL_POWER_PLANT = 2, BUILDING_SEWER = 1, BUILDING_FOOD_MARKET = 1, BUILDING_SHOPPING_MALL = 1, BUILDING_AMPHITHEATER = 1, BUILDING_SHIPYARD = 1, BUILDING_SEAPORT = 1, BUILDING_ZOO = 1, BUILDING_ARENA = 1 }
 walls_buy_value = 5                # walls in a city with hostiles near
 behind_in_techs = 3                # this many techs behind the leader: the `behind` build steps apply
 
