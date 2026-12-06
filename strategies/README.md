@@ -51,7 +51,7 @@ A strategy that fails to load stops the autopilot with a list of every problem f
 | Key | | Meaning |
 |---|---|---|
 | `unlocks` | required | `{ civic, tier, switch_to }` entries, highest tier first. When `civic` is known and the current government is below `tier`, the autopilot stops and asks for the switch to `switch_to` (text for the player). |
-| `policies` | required | Policy cards in order of preference. Every turn, each empty slot gets the first unlocked, non-obsolete card that fits it (user rule 7). |
+| `policies` | required | Policy cards in order of preference. Every turn, each empty slot gets the first unlocked, non-obsolete card that fits it; the turn a civic completes, while the change is free, an obsolete card is replaced the same way (user rule 7). |
 | `tiers` | defaults | Game data: the tier of each government. |
 
 ### `[era_score]`

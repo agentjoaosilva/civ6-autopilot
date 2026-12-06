@@ -287,11 +287,12 @@ def government(ctx):
 
 
 def policies(ctx):
-    """Rule 7: every policy slot filled, and no card the game marks obsolete (it stays in its slot)."""
+    """Rule 7: every policy slot filled, and no card the game marks obsolete (the autopilot replaces one
+    the turn a civic completes, when the change is free)."""
     slots = _policies(ctx)[1]
     empty = [f"slot {i} ({kind}) empty" for i, kind, card in slots if card is None]
-    obsolete = research.obsolete_policies()
-    stale = [f"slot {i} {_short(card)} obsolete" for i, card in obsolete or []]
+    obsolete = research.policy_state()[0]
+    stale = [f"slot {i} {_short(card)} obsolete" for i, _, card in slots if card in (obsolete or ())]
     if empty or stale:
         return True, "policies: " + ", ".join(stale + empty) + ": reslot (rule 7)"
     return False, f"policies: {len(slots)} slots filled" + (", none obsolete" if obsolete is not None
