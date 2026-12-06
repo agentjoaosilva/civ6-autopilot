@@ -177,6 +177,10 @@ check("loyalty: a shorter countdown stops again", len(R.needs) == 2, R.needs)
 turn.loyalty_stops(ostia(0))
 turn.loyalty_stops(ostia(8))
 check("loyalty: a city that recovered stops again when it slides back", len(R.needs) == 3, R.needs)
+reset(mem={})
+turn.notices(["Consider Changing Governments", "Choose a Pantheon", "Policy Slot Available"])
+check("notices: a government change warns on every pass, an unhandled notice stops",
+      R.warns == ["Consider Changing Governments"] and R.needs == ["Choose a Pantheon"], (R.warns, R.needs))
 
 # ================================================================ governors
 

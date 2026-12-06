@@ -14,7 +14,10 @@ from .core import R, need, pos, warn
 # Action-required notifications the pass takes care of; any other one stops the autopilot.
 HANDLED = ("Policy Slot", "Unit Captured", "Spy", "Dedication", "WORLD_CONGRESS_RESULTS", "Discussion", "overnor",
            "Technology", "Civic", "Production", "Great Person", "nvoy", "romotion", "Command Units", "Trade",
-           "Builder", "Settle", "World Congress", "Changing Governments")  # research raises its own stop
+           "Builder", "Settle", "World Congress")
+# Action-required notifications that only warn: the player acts on them, but a stop on every pass would block AUTO.
+# The game repeats "Consider Changing Governments" every turn; research stops once, the turn the government unlocks.
+WARN_ONLY = ("Changing Governments",)
 # a get_cities line of a city losing loyalty: "  Ostia (pop 3) ... | !! Loyalty: 28/100 (-4.7/turn, flips in 6 turns)"
 LOYALTY = re.compile(r"^\s*(\S[^(]*?) \(pop.*Loyalty: ([\d.]+)/100 \(([-\d.]+)/turn, flips in (\d+) turns")
 
@@ -36,6 +39,15 @@ def loyalty_stops(cities_text):
             warn(msg)
         now[name] = left
     R.mem["loyalty_stops"] = now
+
+
+def notices(ar):
+    """Action-required notifications: a WARN_ONLY one warns, any other the pass doesn't handle stops it."""
+    for a in ar:
+        if any(k in a for k in WARN_ONLY):
+            warn(a)
+        elif not any(k in a for k in HANDLED):
+            need(a)
 
 
 def stop_checks(cities, ar, info):
@@ -133,9 +145,7 @@ def plan_and_act():
         city.do_patronage(ctx, cities)
     with perf.phase("watch"):
         watch.victory_watch()
-    for a in ar:
-        if not any(k in a for k in HANDLED):
-            need(a)
+    notices(ar)
     with perf.phase("memory"):
         core.save_memory()
     return ov, info, {"cities": len(cities), "units": len(units)}
