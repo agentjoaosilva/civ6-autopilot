@@ -64,9 +64,10 @@ def do_captures(units, threats, form):
         if len(f) == 4 and f[0] == "CIV" and (int(f[2]), int(f[3])) not in seen:
             hostile.append({"type": f[1], "x": int(f[2]), "y": int(f[3]), "cs": 0, "hp": 100, "owner": "enemy"})
     mil = {pos(t) for t in hostile if not is_civilian(t["type"])}
+    towns = set(core.foreign_cities())  # a civilian inside a city: stepping in attacks the city itself
     for t in hostile:
         p = pos(t)
-        if t["type"] not in CIVILIANS or p in mil:
+        if t["type"] not in CIVILIANS or p in mil or p in towns:
             continue
         guards = sum(hexdist(p, m) <= 1 for m in mil)
         cands = [u for u in units if not is_civilian(u["type"]) and u["cs"] > 0 and u["mv"] > 0
