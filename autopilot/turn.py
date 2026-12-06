@@ -14,7 +14,7 @@ from .core import R, need, pos, warn
 # Action-required notifications the pass takes care of; any other one stops the autopilot.
 HANDLED = ("Policy Slot", "Unit Captured", "Spy", "Dedication", "WORLD_CONGRESS_RESULTS", "Discussion", "overnor",
            "Technology", "Civic", "Production", "Great Person", "nvoy", "romotion", "Command Units", "Trade",
-           "Builder", "Settle", "World Congress")
+           "Builder", "Settle", "World Congress", "Changing Governments")  # research raises its own stop
 
 
 def stop_checks(cities, ar, info):
