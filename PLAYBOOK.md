@@ -71,7 +71,8 @@ A strategy file may add user rules that hold only for its plan.
 ### Rule details
 - **Escorts:**
   - The escort must be a healthy melee unit, not a siege or campaign unit. A barbarian spearman once captured a settler escorted by a slinger.
-  - The escort must never attack: a ranged unit in a formation melee-attacks and drags the settler along.
+  - A ranged escort must never attack: in a formation it melee-attacks and drags the settler along.
+  - A melee escort may attack an **isolated** enemy next to it (user rule) when the odds are high: no other hostile within 2 tiles of the target, and the estimate leaves the escort with 70+ HP (`escort_strike_min_hp`). Otherwise it holds.
   - An escort that leaves the stack, to fight or to garrison, exposes the settler, and a lone settler next to barbarians is captured the same turn. Most lost civilians were lost this way.
   - A formation can't enter a city tile that already holds a military unit.
   - Link them with Lua in the ingame context: `UnitManager.RequestCommand(settler, UnitCommandTypes.ENTER_FORMATION, {PARAM_UNIT_PLAYER=me, PARAM_UNIT_ID=mil})`. Check with `u:GetFormationUnitCount()`.
