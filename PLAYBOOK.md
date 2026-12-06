@@ -113,13 +113,13 @@ A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts i
 ## Every 5 turns
 The autopilot's victory watch reads `get_victory_progress` every 5 turns and stops (NEEDS YOU) when a rival nears a win or a civ is still unmet. Then review by hand:
 - **Every rival on every track:** techs and spaceports, diplomatic victory points, religion, culture, and our tech gap. A rival close to any victory is the first problem to solve, before any weak neighbor:
-  - Science: war on it; take or pillage its spaceport cities; spies.
+  - Science: war on it; take or pillage its spaceport cities; spies. **Read the goal from the rows** (`science_vp/needed`): it depends on game settings and was 25, not 50. A rival went from 5 to 20 points in 5 turns and won the next turn, so any rival space VP is an emergency, not a trend to watch.
   - Diplomacy: B on its Diplomatic Victory resolution with all our Favor, every session; first place in Aid Requests ourselves; take its capital.
   - Religion: at war, military units can kill its religious units (Condemn Heretic); take its Holy City.
 - **Every civ met?** A civ we haven't met is missing from `get_victory_progress` and from the rankings. Explore until all are met.
 - **Watch for a runaway.** An AI that takes a neighbor's cities or a city-state snowballs: game 1's winner eliminated a neighbor and ended with 25 cities. Contain it early: join a war against it, ally with its victims, vote for emergencies against it.
 - `get_diplomacy`: military ratios, defensive pacts, grievances. Run the war test against the weakest neighbor. Re-declare expired friendships.
-- Gold and faith spent down to the reserve; Favor kept for votes. Every trade slot filled; no routes to the next target.
+- Gold and faith spent down to the reserve; Favor kept for votes. Late in the game the autopilot's buy list runs dry: buy by hand (naval units don't block a city tile held by a land unit; an oil-free unit adds military strength). A Great Scientist with a foreign-Campus ability needs Open Borders and a land path to that Campus: check both before it is born. Every trade slot filled; no routes to the next target.
 - Every city: the strategy's core districts queued or built? Any city not growing? Check its food and sea tiles. Any idle builder or settler?
 - Civics against techs, and our tech count against the leader's.
 - `get_policies`: empty or obsolete slots after new civics (rule 7).
