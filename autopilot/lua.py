@@ -76,12 +76,16 @@ KNOWN = ('local p=Players[Game.GetLocalPlayer()]; local t=p:GetTechs(); local c=
          'for r in GameInfo.Technologies() do if t:HasTech(r.Index) then print("H|"..r.TechnologyType) end end '
          'for r in GameInfo.Civics() do if c:HasCivic(r.Index) then print("H|"..r.CivicType) end end')
 
-# the policy card in each slot and whether the game marks it obsolete (true, false, or ? when it can't
-# tell): an obsolete card stays in its slot, and get_policies doesn't say so
-SLOTTED_POLICIES = ('local c=Players[Game.GetLocalPlayer()]:GetCulture() '
-                    'for s=0,c:GetNumPolicySlots()-1 do local i=c:GetSlotPolicy(s) if i>=0 then '
-                    'local p=GameInfo.Policies[i] local ok,o=pcall(function() return c:IsPolicyObsolete(p.Hash) end) '
-                    'print("POL|"..s.."|"..p.PolicyType.."|"..(ok and tostring(o) or "?")) end end')  # ingame
+# policy cards: the gold a change would cost now (0 the turn a civic completes) and whether this turn's
+# change was made, then each unlocked card the game marks obsolete (true, or ? when it can't tell).
+# get_policies doesn't mark obsolete cards: it lists them as available, and shows them in their slots.
+POLICY_STATE = ('local c=Players[Game.GetLocalPlayer()]:GetCulture() '
+                'local function q(f) local ok,v=pcall(f) return ok and tostring(v) or "?" end '
+                'print("CHANGE|"..q(function() return c:GetCostToUnlockPolicies() end).."|"'
+                '..q(function() return c:PolicyChangeMade() end)) '
+                'for p in GameInfo.Policies() do if c:IsPolicyUnlocked(p.Index) then '
+                'local o=q(function() return c:IsPolicyObsolete(p.Hash) end) '
+                'if o~="false" then print("OBS|"..p.PolicyType.."|"..o) end end end')  # ingame
 
 # unit classes (gamedata.py): promotion class, domain, formation class, melee, ranged and bombard strength
 UNITS = ('for r in GameInfo.Units() do print("U|"..r.UnitType.."|"..tostring(r.PromotionClass).."|"'

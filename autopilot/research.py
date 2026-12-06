@@ -31,14 +31,36 @@ def government_due(gov, has):
     return None
 
 
-def obsolete_policies():
-    """[(slot, card)] for the slotted policy cards the game marks obsolete, or None when it can't tell.
-    An obsolete card stays in its slot, so filling empty slots (do_policies) never replaces it."""
-    out = client.lua(lua.SLOTTED_POLICIES, "slotted policies", ctx="ingame", locked=True)
-    rows = re.findall(r"POL\|(\d+)\|(\w+)\|([\w?]+)", out)
-    if not rows or any(o == "?" for _, _, o in rows):
-        return None
-    return [(int(s), card) for s, card, o in rows if o == "true"]
+def policy_state():
+    """(obsolete, free): the unlocked policy cards the game marks obsolete (None when it can't tell), and
+    whether changing cards is free now: the turn a civic completes, before this turn's change. At any
+    other time set_policies pays gold for the change."""
+    out = client.lua(lua.POLICY_STATE, "policy state", ctx="ingame", locked=True)
+    change = re.search(r"CHANGE\|(\S+)\|(\S+)", out)
+    rows = re.findall(r"OBS\|(\w+)\|(\S+)", out)
+    obsolete = {p for p, _ in rows} if change and all(o == "true" for _, o in rows) else None
+    return obsolete, bool(change) and change.groups() == ("0", "false")
+
+
+def policy_changes(slots, avail, obsolete, free):
+    """(assignment, short): the set_policies assignment, every slot named, that fills each empty slot and,
+    while changing cards is free, replaces each obsolete card; None when nothing changes. Cards come from
+    the strategy's list, else the first that fits, and are never obsolete: set_policies "succeeds" without
+    slotting one. `short` lists the (slot, kind) left empty for lack of a card."""
+    obsolete = obsolete or set()
+    assign = {i: card for i, _, card in slots if card}
+    used, short = set(assign.values()), []
+    for i, kind, card in slots:
+        if card and not (free and card in obsolete):
+            continue
+        pool = [p for cat, cards in avail.items() if kind == "Wildcard" or cat == kind for p in cards
+                if p not in used and p not in obsolete]
+        if pool:
+            assign[i] = next((p for p in plan.POLICY_PREF if p in pool), pool[0])
+            used.add(assign[i])
+        elif not card:
+            short.append((i, kind))  # an obsolete card with nothing to replace it stays
+    return (assign if any(assign.get(i) != card for i, _, card in slots) else None), short
 
 
 def choose_next(avail, has, pr, targets):
@@ -86,24 +108,17 @@ def do_research(ov, ar):
 
 
 def do_policies():
-    """Keep every policy slot filled (user rule 7): cards go obsolete and their slots empty silently."""
+    """Keep every policy slot filled with a card that isn't obsolete (user rule 7). Cards go obsolete
+    silently: some empty their slot, some stay in it. An obsolete card is replaced the turn a civic
+    completes, while the change is free, never for gold."""
     _, slots, avail = parse.policies(client.call("get_policies"))
-    empty = [(i, kind) for i, kind, card in slots if card is None]
-    if not empty:
-        return
-    assign = {i: card for i, _, card in slots if card}
-    used = set(assign.values())
-    for i, kind in empty:
-        pool = [p for cat, cards in avail.items() if kind == "Wildcard" or cat == kind for p in cards
-                if p not in used]
-        if not pool:
-            warn(f"policy slot {i} ({kind}) empty, no card")
-            continue
-        assign[i] = next((p for p in plan.POLICY_PREF if p in pool), pool[0])
-        used.add(assign[i])
-    # one call naming every slot: a call naming only some slots clears the others
-    act("set_policies", {"assignments": ",".join(f"{i}={p}" for i, p in sorted(assign.items()))},
-        "policies " + ",".join(p[7:] for p in assign.values()))
+    assign, short = policy_changes(slots, avail, *policy_state())
+    for i, kind in short:
+        warn(f"policy slot {i} ({kind}) empty, no card")
+    if assign:
+        # one call naming every slot: a call naming only some slots clears the others
+        act("set_policies", {"assignments": ",".join(f"{i}={p}" for i, p in sorted(assign.items()))},
+            "policies " + ",".join(p[7:] for p in assign.values()))
 
 
 def do_dedication(ar, cities, era, at_war):

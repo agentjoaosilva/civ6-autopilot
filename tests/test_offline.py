@@ -623,7 +623,7 @@ def review_lines(mem, **canned):
         "get_victory_progress": fixture("get_victory_progress"),
         "lua:known techs": "H|TECH_ARCHERY\nH|CIVIC_EXPLORATION\nH|CIVIC_TOTALITARIANISM",
         "get_policies": fixture("get_policies").replace("Bastions (POLICY_BASTIONS)", "EMPTY"),
-        "lua:slotted policies": "POL|0|POLICY_PROFESSIONAL_ARMY|false\nPOL|1|POLICY_GRANDE_ARMEE|true",
+        "lua:policy state": "CHANGE|0|true\nOBS|POLICY_GRANDE_ARMEE|true\nOBS|POLICY_AGOGE|true",
         "get_trade_routes": fixture("get_trade_routes"),
         "get_units": fixture("get_units"),
         "get_cities": fixture("get_cities") + PALMYRA,
@@ -679,7 +679,7 @@ check("review: an obsolete card and an empty slot",
       flagged("policies", "slot 1 GRANDE_ARMEE obsolete", "slot 7 (Wildcard) empty"), rv.get("policies"))
 check("review: era score short of the Dark Age line", flagged("era", "114, 15 short of avoiding a Dark Age"), rv.get("era"))
 check("review: reads only (no game action, the memory file untouched, the dry flag restored)",
-      all(t.startswith("get_") or t in ("lua:facts", "lua:known techs", "lua:slotted policies", "lua:unit classes")
+      all(t.startswith("get_") or t in ("lua:facts", "lua:known techs", "lua:policy state", "lua:unit classes")
           for t, _ in CALLS) and not R.did and not R.dry and core.load_memory() == PLAYED,
       [t for t, _ in CALLS if not t.startswith("get_")])
 
@@ -695,7 +695,7 @@ lines, rv = review_lines(PLAYED, get_policies=fixture("get_policies").replace(
 check("review: a government of the plan unlocked and not adopted",
       flagged("government", "Merchant Republic; Totalitarianism is done: switch to Fascism"), rv.get("government"))
 lines, rv = review_lines(PLAYED, get_policies=fixture("get_policies"),
-                         **{"lua:slotted policies": "POL|0|POLICY_PROFESSIONAL_ARMY|false"})
+                         **{"lua:policy state": "CHANGE|0|true\nOBS|POLICY_AGOGE|true"})
 check("review: every slot filled, none obsolete", rv.get("policies") == "   policies: 8 slots filled, none obsolete",
       rv.get("policies"))
 RISING = PALMYRA.replace("-5.0/turn, flips in 8", "+13.7/turn, flips in 31")
@@ -718,8 +718,46 @@ check("government: due once the plan's civic is known and the government is of a
           "Totalitarianism is done: switch to Fascism")
       and research.government_due("GOVERNMENT_FASCISM", {"CIVIC_TOTALITARIANISM"}) is None
       and research.government_due("GOVERNMENT_CHIEFDOM", set()) is None)
-CANNED["lua:slotted policies"] = "POL|0|POLICY_AGOGE|?"
-check("policies: obsolete cards unknown when the game can't tell", research.obsolete_policies() is None)
+# ================================================================ policies: empty slots, obsolete cards
+
+CANNED["lua:policy state"] = "CHANGE|0|false\nOBS|POLICY_AGOGE|?"
+check("policies: obsolete cards unknown when the game can't tell; a change free at cost 0 before this turn's",
+      research.policy_state() == (None, True))
+CANNED["lua:policy state"] = "CHANGE|285|false\nOBS|POLICY_AGOGE|true"
+check("policies: a change that costs gold isn't free", research.policy_state() == ({"POLICY_AGOGE"}, False))
+CANNED["lua:policy state"] = "CHANGE|0|true"
+check("policies: nor one after this turn's change; no card obsolete", research.policy_state() == (set(), False))
+CANNED["lua:policy state"] = ""
+check("policies: a failed read tells nothing", research.policy_state() == (None, False))
+
+_, SLOTS, AVAIL = parse.policies(fixture("get_policies"))
+SLOTTED = {i: card for i, _, card in SLOTS}
+EMPTY3 = [(i, kind, None if i == 3 else card) for i, kind, card in SLOTS]
+OLD = {"POLICY_GRANDE_ARMEE", "POLICY_RETAINERS"}  # slotted in slot 1; the strategy's first military card
+check("policies: an empty slot takes the strategy's first card that fits, every slot named",
+      research.policy_changes(EMPTY3, AVAIL, None, False) == ({**SLOTTED, 3: "POLICY_RETAINERS"}, []))
+check("policies: never an obsolete card (set_policies 'succeeds' without slotting one)",
+      research.policy_changes(EMPTY3, AVAIL, OLD, False) == ({**SLOTTED, 3: "POLICY_THIRD_ALTERNATIVE"}, []))
+check("policies: an obsolete card is replaced while the change is free",
+      research.policy_changes(SLOTS, AVAIL, OLD, True) == ({**SLOTTED, 1: "POLICY_THIRD_ALTERNATIVE"}, []))
+check("policies: ... and kept while it would cost gold", research.policy_changes(SLOTS, AVAIL, OLD, False) == (None, []))
+check("policies: an obsolete card with nothing to replace it stays",
+      research.policy_changes(SLOTS, {}, OLD, True) == (None, []))
+check("policies: an empty slot with no card left is reported",
+      research.policy_changes(EMPTY3, {}, None, True) == (None, [(3, "Military")]))
+
+CANNED["get_policies"] = fixture("get_policies")
+reset(dry=False)
+CANNED["lua:policy state"] = "CHANGE|0|false\nOBS|POLICY_GRANDE_ARMEE|true\nOBS|POLICY_RETAINERS|true"
+research.do_policies()
+check("policies: the turn a civic completes, the obsolete card goes, in one call naming every slot",
+      [a for t, a in CALLS if t == "set_policies"] == [{"assignments": ",".join(
+          f"{i}={'POLICY_THIRD_ALTERNATIVE' if i == 1 else card}" for i, card in sorted(SLOTTED.items()))}], CALLS)
+reset(dry=False)
+CANNED["lua:policy state"] = "CHANGE|285|false\nOBS|POLICY_GRANDE_ARMEE|true"
+research.do_policies()
+check("policies: on other turns it waits: no call, no warning",
+      not [t for t, _ in CALLS if t == "set_policies"] and not R.warns, (CALLS, R.warns))
 
 # ================================================================ perf
 
