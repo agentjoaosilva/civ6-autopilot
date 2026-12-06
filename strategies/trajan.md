@@ -230,7 +230,7 @@ Barbarians first: see "Early game" in the playbook.
 - [ ] Big Ben in a river city whose Hub has a Bank. Finish it with a full treasury.
 - [ ] Corps (Nationalism), then Armies (Mobilization), trained in Military Academy cities.
 - [ ] Take every remaining original capital, one civ at a time, by about T220. Make peace between wars if needed.
-- [ ] Fascism the turn Totalitarianism completes.
+- [ ] Fascism the turn Totalitarianism completes, even at peace. Staying in Merchant Republic for its gold delayed the switch for many turns. Peace is when the army must be built and upgraded, and Fascism's +5 strength, 4 military slots, Levée en Masse and Force Modernization serve exactly that.
 - [ ] Keep income positive under war upkeep: Levée en Masse, Third Alternative, Ecommerce.
 
 **Tech order**
