@@ -245,9 +245,9 @@ def check_game(seed, leader=""):
     city HP and army ids from the last game confused the autopilot at the start of game 2). Warns once
     per game when the game's leader is not the strategy's."""
     old = R.mem.get("game")
-    if seed and old and old != seed:
+    if seed and R.mem and old != seed:  # memory with no seed predates seed tracking: another game
         if not R.dry and os.path.exists(MEMORY_FILE):
-            os.replace(MEMORY_FILE, os.path.join(VAR, f"auto_state.{old}.json"))
+            os.replace(MEMORY_FILE, os.path.join(VAR, f"auto_state.{old or 'old'}.json"))
         R.mem = {}
         warn(f"another game is loaded (seed {seed}): autopilot memory reset")
     if seed:
