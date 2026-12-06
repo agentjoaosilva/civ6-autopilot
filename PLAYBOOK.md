@@ -79,6 +79,7 @@ A strategy file may add user rules that hold only for its plan.
   - Never empty a threatened city's tile. A city was razed the turn its only warrior moved out. Buy the defender in another city instead.
   - Coastal cities need walls early, because barbarian galleys raid.
   - A purchase can be blocked by a unit standing on the city tile: move that unit off first.
+  - **Rotate the wounded** (user rule): a wounded unit next to a city whose garrison is a healthy unit of the same kind trades places with it, so it heals inside and the fresh unit holds the field. An archer left wounded outside a city with a full-health archer in it was lost. The autopilot swaps at 60 HP or less (`swap_wounded_hp`).
 - **Builders:** a builder sent to farm next to barbarians was lost. Clear the nearest camps before improving outlying tiles, and build or buy defenders before civilians when barbarians are near. With no resource task left, builders improve the nearest bare tile we own (farm, mine, lumber mill).
 - **Captures:** kill a civilian's guard first, then step on it; never shoot it. Great Generals and other Great People can't be captured: a lone one can only be killed.
 - **Standby:** rule 10 keeps a unit in every city, so Retainers (+1 Amenity in garrisoned cities) is worth a slot until Mass Media makes it obsolete.
