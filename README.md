@@ -161,6 +161,9 @@ Two smaller civ6-mcp fixes aren't upstream yet:
 | `tests/` | Offline tests, with real tool outputs in `tests/fixtures/`. |
 | `var/` | Runtime files, not in git. |
 | `.env.example` | Every setting, documented. Copy it to `.env`. |
+| `LICENSE` | MIT. |
 
-## Credits
-Built on [civ6-mcp](https://github.com/lmwilki/civ6-mcp) by lmwilki (MIT), which does the hard part: the FireTuner protocol and the game tools.
+## License and credits
+MIT: see [LICENSE](LICENSE).
+
+Built on [civ6-mcp](https://github.com/lmwilki/civ6-mcp) by lmwilki (also MIT), which does the hard part: the FireTuner protocol and the game tools.
