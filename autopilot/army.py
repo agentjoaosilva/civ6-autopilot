@@ -226,9 +226,10 @@ def do_standby(units, threats, cities, busy=()):
             break
 
 def do_swaps(units, cities, busy=()):
-    """User rule: a wounded unit next to a city whose garrison is a healthy unit of the same kind (ranged
-    or melee) trades places with it, so the wounded one heals inside and the fresh one holds the field
-    (an archer left wounded outside a city with a full-health archer in it was lost)."""
+    """User rules: a ranged unit next to a city held by a healthy melee unit trades places with it (rule 10:
+    ranged units hold city centers), and a wounded unit next to a city whose garrison is a healthy unit of
+    the same kind trades places with it, so it heals inside and the fresh one holds the field (an archer
+    left wounded outside a city with a full-health archer in it was lost)."""
     city_tiles = {pos(c) for c in cities}
     mil = [u for u in units if gamedata.is_land(u["type"]) and (u["cs"] > 0 or u["rs"] > 0) and u["mv"] > 0
            and u["id"] not in busy and not is_siege(u["type"]) and not is_civilian(u["type"])]
@@ -236,8 +237,12 @@ def do_swaps(units, cities, busy=()):
     for ct in city_tiles:
         inside = [u for u in mil if pos(u) == ct and u["hp"] >= plan.SWAP_HEALTHY_HP and u["id"] not in done]
         for g in inside:
-            hurt = sorted((u for u in mil if hexdist(pos(u), ct) == 1 and u["hp"] <= plan.SWAP_WOUNDED_HP
-                           and (u["rs"] > 0) == (g["rs"] > 0) and u["id"] not in done), key=lambda u: u["hp"])
+            def wants_in(u):
+                if u["rs"] > 0 and g["rs"] == 0:
+                    return True  # rule 10: the ranged unit holds the city center, the melee unit stands beside it
+                return u["hp"] <= plan.SWAP_WOUNDED_HP and (u["rs"] > 0) == (g["rs"] > 0)
+            hurt = sorted((u for u in mil if hexdist(pos(u), ct) == 1 and wants_in(u) and u["id"] not in done),
+                          key=lambda u: (u["rs"] == 0, u["hp"]))
             if not hurt:
                 continue
             w = hurt[0]
