@@ -77,6 +77,7 @@ FIELDS = {
     "DVP_ALERT": ("watch", "dvp_alert", True),
     "MEET_ALL_ERA": ("watch", "meet_all_era", True),
     "TURN_LIMIT_ALERT": ("watch", "turn_limit_alert", True),
+    "LOYALTY_WARN_TURNS": ("watch", "loyalty_turns", True),
     "WATCH_STEP": ("watch", "restop_step", True),
 }
 

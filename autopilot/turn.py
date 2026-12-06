@@ -4,6 +4,7 @@ The pass stops before ending the turn when something needs a human decision (NEE
 attacked or lost, a change of wars, an Emergency, a rival close to winning, an unhandled
 notification, the end of the game.
 """
+import re
 import time
 
 from . import army, civilians, client, core, endturn, parse, perf, plan, research, watch
@@ -26,6 +27,18 @@ def stop_checks(cities, ar, info):
     if lost and prev:
         need(f"lost {len(lost)} city(ies)")
     R.mem["city_hp"] = {str(c["id"]): c["hp"] for c in cities}
+    # a city losing loyalty flips to a free city: governor, garrison + Limitanei, amenities, growth
+    for line in core.cities_text().splitlines():
+        m = re.search(r"^\s*(\S[^(]*?) \(pop.*Loyalty: ([\d.]+)/100 \(([-\d.]+)/turn, flips in (\d+) turns", line)
+        if m and int(m.group(4)) <= plan.LOYALTY_WARN_TURNS:
+            name, left = m.group(1), int(m.group(4))
+            msg = f"{name} loses loyalty ({m.group(2)}, {m.group(3)}/turn): flips in {left} turns"
+            seen = R.mem.setdefault("loyalty_stops", {})
+            if left < seen.get(name, 99):  # stop again only when the countdown gets shorter
+                need(msg)
+            else:
+                warn(msg)
+            seen[name] = left
     w = core.wars()
     if w != R.mem.get("wars", []):
         need(f"wars changed: {R.mem.get('wars', [])} -> {w}")

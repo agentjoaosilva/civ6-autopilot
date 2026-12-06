@@ -42,6 +42,7 @@ tech_alert = 8              # a rival this many techs ahead stops the autopilot
 dvp_alert = 6               # a rival this many diplomatic victory points short of the goal stops it
 meet_all_era = 2            # from this era (2 = Medieval) an unmet civ stops it
 turn_limit_alert = 20       # the last this many turns before the turn limit stop it
+loyalty_turns = 8           # a city this many turns or fewer from flipping (losing loyalty) stops it
 # how much worse an alert must get before it stops the autopilot again (otherwise it only warns)
 restop_step = { tech = 4, dvp = 2, space = 1, religion = 1, turns = 15, unmet = 1 }
 
