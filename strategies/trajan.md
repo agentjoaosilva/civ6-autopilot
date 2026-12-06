@@ -158,7 +158,8 @@ Barbarians first: see "Early game" in the playbook.
 5. Masonry (walls, Battering Ram).
 6. The Wheel, Engineering (Bath, Catapult; boost: build Ancient Walls).
 7. Horseback Riding, Construction (Terracotta Army).
-- On a coastal start, add Sailing, Celestial Navigation (Harbor) and Shipbuilding (Colossus). Cartography (Caravel) to explore the oceans.
+- Sailing comes right after Iron Working: without it the autopilot's Fishing Boats can't be built, and a game reached the Renaissance without it. On a coastal start, add Celestial Navigation (Harbor) and Shipbuilding (Colossus).
+- Cartography (Caravel) follows Stirrups in the Medieval era: two civs stayed unmet past the halfway point without a ship.
 
 **Civic order.** This is the Feudalism beeline (this plan's user rule); Foreign Trade and Political Philosophy are on its path.
 1. Code of Laws, **Foreign Trade** (Trader, +1 route, Caravansaries), Craftsmanship.
