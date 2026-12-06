@@ -248,6 +248,24 @@ def do_standby(units, threats, cities, busy=()):
             if now_at(out) == t:
                 act("unit_action", {"unit_id": u["id"], "action": "fortify"}, f"{u['name']} {u['id']} fortifies {t}")
             break
+    fortify_idle([u["id"] for u in land if u["mv"] >= u["mmax"] and not u["targets"]])
+
+
+def fortify_idle(ids):
+    """User rule: idle units stand fortified. Units already in place (in a city, beside one) got no order,
+    so they stood unfortified; the game refuses FORTIFY to units already fortified or unable to."""
+    if not ids:
+        return
+    code = ('local me=Game.GetLocalPlayer(); local n=0; '
+            f'for _,id in ipairs({{{",".join(str(i) for i in ids)}}}) do local u=UnitManager.GetUnit(me,id); '
+            'if u and UnitManager.CanStartOperation(u, UnitOperationTypes.FORTIFY, nil, true) then '
+            'UnitManager.RequestOperation(u, UnitOperationTypes.FORTIFY, {}); n=n+1 end end; print("FORTIFIED|"..n)')
+    if core.R.dry:
+        return
+    m = re.search(r"FORTIFIED\|(\d+)", str(client.call("run_lua", {"code": code, "context": "ingame"})))
+    if m and int(m.group(1)):
+        core.did(f"{m.group(1)} idle units fortified")
+
 
 def do_swaps(units, cities, busy=()):
     """User rules: a ranged unit next to a city held by a healthy melee unit trades places with it (rule 10:
