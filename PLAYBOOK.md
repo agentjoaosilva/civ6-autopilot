@@ -111,7 +111,7 @@ A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts i
 - The autopilot stops when a city is 8 turns or fewer from flipping (`loyalty_turns`). Check loyalty in every review: `get_cities` shows `!! Loyalty`.
 
 ## Every 5 turns
-The autopilot's victory watch reads `get_victory_progress` every 5 turns and stops (NEEDS YOU) when a rival nears a win or a civ is still unmet. Then review by hand:
+The autopilot's victory watch reads `get_victory_progress` every 5 turns and stops (NEEDS YOU) when a rival nears a win or a civ is still unmet. Then run `./t REVIEW`: it prints the facts for most items below, one line each, with `!!` where something needs action. It reads no diplomacy, culture, rival ages or runaways, so still review every item by hand:
 - **Every rival on every track:** techs and spaceports, diplomatic victory points, religion, culture, and our tech gap. A rival close to any victory is the first problem to solve, before any weak neighbor:
   - Science: war on it; take or pillage its spaceport cities; spies. **Act at a rival's first Spaceport, not its first space point:** the Spaceports came about 40 turns before the win and the first point only 6, so a stop for a Spaceport at 0 VP is the time to plan the counter, not a note for later. **Read the goal from the rows** (`science_vp/needed`, shown in the watch's alert): it depends on game settings and was 25, not 50. A rival went from 5 to 20 points in 5 turns and won the next turn.
   - Diplomacy: B on its Diplomatic Victory resolution with all our Favor, every session; first place in Aid Requests ourselves; take its capital.
