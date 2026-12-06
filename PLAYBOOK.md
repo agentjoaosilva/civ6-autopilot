@@ -96,6 +96,16 @@ Game 2's camps pinned its settlers for 15+ turns, captured two settlers and the 
 - Clear every camp within about 8 tiles of the capital with a group of 3 before settlers head that way (rules 9 and 12).
 - **Meet every civ.** Keep a scout exploring (the autopilot rebuilds a lost one), and after Cartography send a Caravel to find the civs across the ocean. A civ we haven't met is missing from `get_victory_progress`. Game 2 met the eventual winner only near the end, and never met one civ at all.
 
+## Loyalty
+A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts its yields (a new city near a rival's capital made 0 production and 0 culture).
+- **Settle with loyalty in mind.** A small new city about 6 tiles from a rival's bigger capital, or far from our own cities, loses loyalty every turn. Avoid sites the settle advisor flags, and settle new cities close to our own.
+- **Fixes, fastest first:**
+  - Move a governor in: it counts at once, before it is established (+8).
+  - Garrison it, with Limitanei slotted (+2).
+  - Amenities: improve the luxury next to it.
+  - Growth: fresh water or a Granary when housing stops it.
+- The autopilot stops when a city is 8 turns or fewer from flipping (`loyalty_turns`). Check loyalty in every review: `get_cities` shows `!! Loyalty`.
+
 ## Every 5 turns
 The autopilot's victory watch reads `get_victory_progress` every 5 turns and stops (NEEDS YOU) when a rival nears a win or a civ is still unmet. Then review by hand:
 - **Every rival on every track:** techs and spaceports, diplomatic victory points, religion, culture, and our tech gap. A rival close to any victory is the first problem to solve, before any weak neighbor:
@@ -110,6 +120,7 @@ The autopilot's victory watch reads `get_victory_progress` every 5 turns and sto
 - Civics against techs, and our tech count against the leader's.
 - `get_policies`: empty or obsolete slots after new civics (rule 7).
 - Era score against the Golden Age threshold.
+- Loyalty in every city, above all new ones near a rival (see Loyalty).
 
 ## The war test: when to go hostile
 Declare war only when **all** of these hold, and once they do, go: AIs out-research us, so a later war is a harder war. Game 2's first target showed 0.1x our military for most of the game, but by the time we attacked it defended its capital with Line Infantry (65) against our Men-at-Arms (45).
