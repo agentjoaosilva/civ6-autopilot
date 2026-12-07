@@ -761,9 +761,8 @@ check("policies: an obsolete card is replaced while the change is free",
 ECON = [(0, "Economic", "POLICY_URBAN_PLANNING"), (1, "Economic", "POLICY_COLONIZATION"), (2, "Wildcard", "POLICY_DISCIPLINE")]
 ECON_AVAIL = {"Economic": ["POLICY_URBAN_PLANNING", "POLICY_COLONIZATION", "POLICY_CARAVANSARIES", "POLICY_SERFDOM"],
               "Military": ["POLICY_DISCIPLINE", "POLICY_AGOGE"]}
-check("policies: while the change is free, the plan's better cards replace weaker ones; wildcards stay",
-      research.policy_changes(ECON, ECON_AVAIL, set(), True)
-      == ({0: "POLICY_CARAVANSARIES", 1: "POLICY_SERFDOM", 2: "POLICY_DISCIPLINE"}, []))
+check("policies: a card in use is kept while the change is free, even when the plan ranks another higher",
+      research.policy_changes(ECON, ECON_AVAIL, set(), True) == (None, []))
 check("policies: ... and not while it costs gold", research.policy_changes(ECON, ECON_AVAIL, set(), False) == (None, []))
 check("policies: ... and kept while it would cost gold", research.policy_changes(SLOTS, AVAIL, OLD, False) == (None, []))
 check("policies: an obsolete card with nothing to replace it stays",
