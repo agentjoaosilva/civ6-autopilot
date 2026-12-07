@@ -81,7 +81,10 @@ def scout_frontier(u, foes, code=None):
         return False
     # the nearest tile can be unreachable (polar ice, a lake, closed borders): a Caravel sat at the
     # map's edge for turns. The next nearest are tried until a move gets somewhere.
-    for t in sorted(tiles, key=lambda t: hexdist(pos(u), t))[:FRONTIER_TRIES]:
+    # tiles a full turn's move away come first: the nearest one, a tile or two off, left a Caravel
+    # with most of its moves unused every turn
+    far = lambda t: (hexdist(pos(u), t) < u["mv"], hexdist(pos(u), t))
+    for t in sorted(tiles, key=far)[:FRONTIER_TRIES]:
         out = act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
                   f"{'ship' if sea else 'scout'} {u['id']} -> frontier {t}")
         if moved(out, pos(u)):

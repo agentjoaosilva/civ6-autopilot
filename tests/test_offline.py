@@ -821,6 +821,10 @@ ship = dict(scout, id=8, type="UNIT_CARAVEL", name="Caravel", x=40, y=40, mv=4, 
 CANNED["lua:frontier sea"] = "FR|44|40\nFR|20|20"
 army.do_military([ship], [])
 check("ship: a Caravel sails to the nearest unexplored water", R.did == ["ship 8 -> frontier (44, 40)"], R.did)
+reset(dry=True)
+CANNED["lua:frontier sea"] = "FR|41|40\nFR|45|40\nFR|20|20"
+army.do_military([dict(ship, mv=5)], [])
+check("ship: a frontier tile a full move away beats the nearest", R.did == ["ship 8 -> frontier (45, 40)"], R.did)
 
 core.units = lambda: [{"id": 9, "x": 35, "y": 36}]
 core.camps = lambda: [(36, 31)]
