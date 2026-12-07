@@ -6,6 +6,18 @@
 CIV="$(dirname "$0")/../civ"
 X=$1; Y=$2; shift 2
 MIN=${SIEGE_MIN_HP:-40}
+# a city with no walls and little HP left falls to the first melee attack: melee goes first, so no
+# ranged shot is spent on a city one attack takes (SIEGE_CAPTURE_HP, default 40)
+c=$("$CIV" run_lua "{\"code\":\"local c=CityManager.GetCityAt($X,$Y) if c then local d=c:GetDistricts():GetDistrict(GameInfo.Districts['DISTRICT_CITY_CENTER'].Index) print('C|'..(d:GetMaxDamage(DefenseTypes.DISTRICT_OUTER)-d:GetDamage(DefenseTypes.DISTRICT_OUTER))..'|'..(d:GetMaxDamage(DefenseTypes.DISTRICT_GARRISON)-d:GetDamage(DefenseTypes.DISTRICT_GARRISON))) end\"}" 2>/dev/null | grep -oE 'C\|[0-9]+\|[0-9]+')
+IFS='|' read -r _ cwalls chp <<< "$c"
+if [ "${cwalls:-1}" = 0 ] && [ "${chp:-999}" -le "${SIEGE_CAPTURE_HP:-40}" ]; then
+  first=(); rest=()
+  for a in "$@"; do set -- $a
+    r=$("$CIV" run_lua "{\"code\":\"local u=UnitManager.GetUnit(Game.GetLocalPlayer(),$1) if u then print('R|'..math.max(u:GetRangedCombat(),u:GetBombardCombat())..'|'..u:GetCombat()) end\"}" 2>/dev/null | grep -oE 'R\|[0-9]+\|[0-9]+')
+    case "$r" in "R|0|0"|"") rest+=("$a");; R\|0\|*) first+=("$a");; *) rest+=("$a");; esac
+  done
+  set -- "${first[@]}" "${rest[@]}"
+fi
 for a in "$@"; do set -- $a
   hp=$("$CIV" run_lua "{\"code\":\"local u=UnitManager.GetUnit(Game.GetLocalPlayer(),$1) if u then print('HP|'..(u:GetMaxDamage()-u:GetDamage())..'|'..math.max(u:GetRangedCombat(),u:GetBombardCombat())..'|'..u:GetCombat()..'|'..Map.GetPlotDistance(u:GetX(),u:GetY(),$X,$Y)) end\"}" 2>/dev/null | grep -oE 'HP\|[0-9]+\|[0-9]+\|[0-9]+\|[0-9]+')
   [ -z "$hp" ] && { echo "$1: gone"; continue; }
