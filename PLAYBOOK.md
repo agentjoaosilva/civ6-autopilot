@@ -170,6 +170,7 @@ Peace teleports every unit inside the other civ's borders back to our territory,
   - Surround the city so it can't heal, break the walls with siege units, then take it with melee.
   - Focus fire on the weakest unit, and finish wounded units with melee.
   - **Only melee takes a city:** ranged fire can't capture it. Before the walls fall, post melee units next to the city so they attack the turn its HP gets low; a city left at a few HP while only ranged units fire heals back.
+  - **An open World Congress session freezes the turn:** every move is refused, until its votes are submitted. A hand-played turn must vote (the autopilot's end turn does it).
   - **Giant Death Robots siege and capture alone.** Advanced Power Cells gives them the siege laser; before it, a shot took about 5 off a city's walls. A Robot also takes a city, but only by moving into it: an attack order fires its ranged shot.
   - A Siege Tower is a support unit, worth almost nothing alone. It shares a tile with a melee unit and can form a formation with it: that unit attacks the city past its walls, so a tower plus one healthy melee unit takes a city long before siege units break the walls.
 - **Buy the current unit:** the game refuses to sell an obsolete one (a Musketman once its line has moved on, a Man-at-Arms) and civ-mcp gives no reason. Check what each city can buy (`CityManager.CanStartCommand`, ingame) before planning on a purchase.
