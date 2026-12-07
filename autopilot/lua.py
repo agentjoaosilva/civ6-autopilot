@@ -112,6 +112,13 @@ ENEMY_CIVILIANS = ("local id=Game.GetLocalPlayer(); local me=Players[id]:GetDipl
                    "for _,u in p:GetUnits():Members() do local t=GameInfo.Units[u:GetType()].UnitType "
                    "if t=='UNIT_SETTLER' or t=='UNIT_BUILDER' then print('CIV|'..t..'|'..u:GetX()..'|'..u:GetY()) "
                    "end end end end")
+# revealed passable land tiles next to unrevealed land: where a scout still finds something
+FRONTIER = ('local v=PlayersVisibility[Game.GetLocalPlayer()]; for i=0,Map.GetPlotCount()-1 do '
+            'local p=Map.GetPlotByIndex(i); if not p:IsWater() and not v:IsRevealed(p:GetX(),p:GetY()) then '
+            'for _,q in ipairs(Map.GetAdjacentPlots(p:GetX(),p:GetY())) do if q and not q:IsWater() and '
+            'not q:IsImpassable() and v:IsRevealed(q:GetX(),q:GetY()) then '
+            'print("FR|"..q:GetX().."|"..q:GetY()); break end end end end')
+
 CAMPS = ('local c=GameInfo.Improvements["IMPROVEMENT_BARBARIAN_CAMP"].Index; local v=PlayersVisibility[Game.GetLocalPlayer()]; '
          'for i=0,Map.GetPlotCount()-1 do local p=Map.GetPlotByIndex(i); if p:GetImprovementType()==c and '
          'v:IsRevealed(p:GetX(),p:GetY()) then print("CAMP|"..p:GetX().."|"..p:GetY()) end end')
