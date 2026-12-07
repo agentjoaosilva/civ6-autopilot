@@ -88,6 +88,7 @@ A strategy file may add user rules that hold only for its plan.
 - **Diplomacy auto-answers** (`END` checks every 2.5 s):
   - Greetings and statements: POSITIVE.
   - Deals that ask for any of our resources: reject (rule 5). Pure gifts: accept.
+  - Anything from a civ at war with us, and any peace offer, is left to the player. An automatic answer once signed a peace mid-siege, ending the war with no city taken.
   - Anything else is left to the player.
   - Never send end turn while diplomacy is pending. The game queues it and later ends an extra turn.
   - `t POP` reaches the lock-free /urgent endpoint during a hung end_turn.
