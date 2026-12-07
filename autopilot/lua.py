@@ -112,6 +112,13 @@ ENEMY_CIVILIANS = ("local id=Game.GetLocalPlayer(); local me=Players[id]:GetDipl
                    "for _,u in p:GetUnits():Members() do local t=GameInfo.Units[u:GetType()].UnitType "
                    "if t=='UNIT_SETTLER' or t=='UNIT_BUILDER' then print('CIV|'..t..'|'..u:GetX()..'|'..u:GetY()) "
                    "end end end end")
+# per city-state: the most envoys any other major civ has there, and 1 if we are its suzerain
+CS_RIVALS = ('local me=Game.GetLocalPlayer(); for cs=0,62 do local p=Players[cs] if p and p:IsAlive() and not p:IsMajor() '
+             'and not p:IsBarbarian() then local ok,inf=pcall(function() return p:GetInfluence() end) if ok and inf then '
+             'local best=0 for m=0,62 do local q=Players[m] if m~=me and q and q:IsAlive() and q:IsMajor() then '
+             'local n=inf:GetTokensReceived(m) or 0 if n>best then best=n end end end '
+             'print("CSR|"..cs.."|"..best.."|"..(inf:GetSuzerain()==me and 1 or 0)) end end end')
+
 # revealed passable land tiles next to unrevealed land: where a scout still finds something
 FRONTIER = ('local v=PlayersVisibility[Game.GetLocalPlayer()]; for i=0,Map.GetPlotCount()-1 do '
             'local p=Map.GetPlotByIndex(i); if not p:IsWater() and not v:IsRevealed(p:GetX(),p:GetY()) then '

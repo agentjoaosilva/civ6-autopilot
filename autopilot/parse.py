@@ -260,13 +260,14 @@ def governors(txt):
 
 
 def city_states(txt):
-    """get_city_states -> (envoy tokens, [(name, type, envoys, can send, player id)])."""
+    """get_city_states -> (envoy tokens, [(name, type, envoys, can send, player id, suzerain or "")])."""
     m = re.search(r"Envoy tokens available: (\d+)", txt)
     out = []
     for line in txt.splitlines():
         mm = re.match(r"^  (.+?) \((\w+)\) — (\d+) envoys(?: \(Suzerain: (.+?)\))?( \[can send\])? \[player (\d+)\]", line)
         if mm:
-            out.append((mm.group(1), mm.group(2), int(mm.group(3)), bool(mm.group(5)), int(mm.group(6))))
+            out.append((mm.group(1), mm.group(2), int(mm.group(3)), bool(mm.group(5)), int(mm.group(6)),
+                        mm.group(4) or ""))
     return (int(m.group(1)) if m else 0), out
 
 

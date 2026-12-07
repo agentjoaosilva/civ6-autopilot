@@ -2,7 +2,7 @@
 governors, envoys and trade routes."""
 import re
 
-from . import client, core, gamedata, parse, plan
+from . import client, core, gamedata, lua, parse, plan
 from .core import R, act, hexdist, need, ok, pos, warn
 from .gamedata import is_civilian, is_siege
 
@@ -364,21 +364,41 @@ def do_governors(cities, threats):
             taken.add(city["name"])
 
 
+def envoy_target(states, rivals):
+    """The city-state for the next envoy, or None to hold the tokens (user rule).
+    First a city-state where a rival civ has as many envoys as we do or more, closest first: a tie
+    leaves no suzerain, and a rival a step ahead takes it. Then the one closest to its next envoy bonus,
+    trade and military types first, skipping any where we have 6+ envoys and are suzerain. With none
+    left, envoys wait for strategic spending."""
+    contested, cands = [], []
+    for name, kind, n, can_send, pid, _ in states:
+        if not can_send:
+            continue
+        r, ours = rivals.get(pid, (0, False))
+        if r and r >= n and r - n < 6:
+            contested.append((r - n, plan.CS_TYPE_PRI.get(kind, 6), name, pid))
+            continue
+        if n >= 6 and ours:
+            continue
+        need_n = 1 - n if n < 1 else 3 - n if n < 3 else 6 - n if n < 6 else 9
+        cands.append((need_n, plan.CS_TYPE_PRI.get(kind, 6), name, pid))
+    pick = sorted(contested) or sorted(cands)
+    return (pick[0][2], pick[0][3]) if pick else None
+
+
 def do_envoys(ar):
-    """Envoys to the city-state closest to its next envoy bonus, trade and military types first."""
+    """Envoys by envoy_target; tokens are held when every city-state is secure."""
     if not any("nvoy" in a for a in ar):
         return
     tokens, states = parse.city_states(client.call("get_city_states"))
     for _ in range(tokens):
-        cands = []
-        for name, kind, n, can_send, pid in states:
-            if can_send:
-                need_n = 1 - n if n < 1 else 3 - n if n < 3 else 6 - n if n < 6 else 9
-                cands.append((need_n, plan.CS_TYPE_PRI.get(kind, 6), name, pid))
-        if not cands:
+        out = client.lua(lua.CS_RIVALS, "city-state rivals", locked=True)
+        rivals = {int(a): (int(b), c == "1") for a, b, c in re.findall(r"CSR\|(\d+)\|(\d+)\|(\d)", out)}
+        t = envoy_target(states, rivals)
+        if not t:
+            warn(f"envoys: {tokens} held, every city-state secure")
             break
-        cands.sort()
-        act("send_envoy", {"player_id": cands[0][3]}, f"envoy -> {cands[0][2]}")
+        act("send_envoy", {"player_id": t[1]}, f"envoy -> {t[0]}")
         if R.dry:
             break
         _, states = parse.city_states(client.call("get_city_states"))

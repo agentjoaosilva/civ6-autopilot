@@ -135,7 +135,16 @@ check("builder tasks: nearest builder and distance", (tasks[0]["near"], tasks[0]
 check("builder tasks: idle builders, not the busy one", len(idle) == 7 and 11665419 not in idle, idle)
 
 tokens, states = parse.city_states(fixture("get_city_states"))
-check("city-states", tokens == 0 and states[0] == ("Preslav", "Militaristic", 33, False, 6), states)
+check("city-states", tokens == 0 and states[0] == ("Preslav", "Militaristic", 33, False, 6, "Rome"), states)
+CS = [("Lahore", "Militaristic", 6, True, 10, "Rome"), ("Valletta", "Religious", 4, True, 11, "Rome"),
+      ("Chinguetti", "Religious", 2, True, 12, "")]
+check("envoys: a city-state a rival ties or leads comes first",
+      cities.envoy_target(CS, {10: (0, True), 11: (1, True), 12: (2, False)}) == ("Chinguetti", 12))
+check("envoys: 6+ envoys and suzerain is skipped for the next city-state",
+      cities.envoy_target(CS[:2], {10: (0, True), 11: (0, True)}) == ("Valletta", 11)
+      and cities.envoy_target(CS[:1], {10: (0, False)}) == ("Lahore", 10))
+check("envoys: held when every city-state is secure",
+      cities.envoy_target(CS[:1], {10: (2, True)}) is None)
 
 v = parse.victory(fixture("get_victory_progress"))
 check("victory: us and science", v["me"] == "Rome" and v["techs"]["Rome"] == 47 and v["techs"]["Byzantium"] == 76
