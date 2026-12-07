@@ -457,8 +457,8 @@ CANNED["respond_to_trade"] = "OK"
 CANNED["respond_to_diplomacy"] = "OK"
 left = endturn.auto_answer(DIP)
 answers = [(t, a["other_player_id"], a.get("accept", a.get("response"))) for t, a in CALLS if t.startswith("respond")]
-check("diplomacy: resources never sold, gifts taken, greetings answered",
-      answers == [("respond_to_trade", 5, False), ("respond_to_trade", 3, True), ("respond_to_diplomacy", 1, "POSITIVE")],
+check("diplomacy: resources never sold, greetings answered, no deal accepted (a peace deal looks like a gift)",
+      answers == [("respond_to_trade", 5, False), ("respond_to_diplomacy", 1, "POSITIVE")] and "player 3" in left,
       answers)
 check("diplomacy: a real trade-off is left to me", left and "player 8" in left, left)
 reset(dry=False)
