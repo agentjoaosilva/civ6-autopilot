@@ -53,7 +53,8 @@ def _answer(pid, verdict, what):
 
 def auto_answer(dip):
     """Answer simple AI interactions: greetings and statements POSITIVE; a deal asking for any of our
-    resources is rejected (user rule 5: never sell resources); a gift is accepted. Returns the text of
+    resources is rejected (user rule 5: never sell resources); every other deal is left to the player,
+    since a peace deal looks like a gift. Returns the text of
     the sessions left for a decision, or None."""
     left = []
     try:
@@ -80,9 +81,9 @@ def auto_answer(dip):
             theirs = [p[len("They offer:"):].strip() for p in parts if p.startswith("They offer:")]
             if any(re.match(r"RESOURCE_\w+", x) for x in mine):
                 _answer(pid, False, f"reject deal from player {pid}: {deal.group(1)}")
-            elif not mine and theirs:
-                _answer(pid, True, f"accept gift from player {pid}: {deal.group(1)}")
             else:
+                # never accepted automatically: a peace deal reads as a gift (they give a Great Work and
+                # gold per turn, we give nothing) and ended two wars mid-siege
                 left.append(b)
         elif "POSITIVE" in b:
             _answer(pid, "POSITIVE", f"player {pid} says something -> POSITIVE")
