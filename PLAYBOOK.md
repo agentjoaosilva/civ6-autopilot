@@ -273,6 +273,10 @@ Peace teleports every unit inside the other civ's borders back to our territory,
   - Vote **no** with all the votes we can afford when the emergency targets us. Keep Favor for that.
 - "New Discussion Available for Proposal" is only an invitation to *propose* an emergency, not a vote. Check `wc:GetProposals(me)` (0 = nothing to vote on) and `get_world_congress` for the next session.
 
+## City-states
+- **Envoys** (user rule): once we have 6 envoys at a city-state and are its suzerain, the next envoy goes to the next one. When every city-state is secure, hold the envoys for strategic spending. First, defend any city-state where a rival matches or leads our envoys: a neutral one tied with our war target can flip to its side. The autopilot does all three.
+- **City-states fight our wars** (user rule): a suzerain city-state joins our wars, and one already at war with the target is an ally on its doorstep. Before a war, check which city-states border the target and push envoys there.
+
 ## Quick Deals mod (workshop 2460661464)
 - Optional. It shows every AI's offer for an item side by side, using the game's own `DealManager` INSPECT/EQUALIZE calls.
 - Claude can't click its UI, but `propose_trade(..., mode="test")` uses the same mechanism. To find the cheapest seller of a missing luxury, test `request_resources="RESOURCE_X", offer_gold=N` with each AI that has it, compare the counter-offers, then send the best one as a lump sum.
