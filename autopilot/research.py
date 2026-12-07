@@ -44,25 +44,16 @@ def policy_state():
 
 def policy_changes(slots, avail, obsolete, free):
     """(assignment, short): the set_policies assignment, every slot named, that fills each empty slot and,
-    while changing cards is free, replaces each obsolete card; None when nothing changes. Cards come from
+    while changing cards is free, replaces each obsolete card. A card in use stays, even when the plan
+    ranks another higher: the player may have slotted it by hand. None when nothing changes. Cards come from
     the strategy's list, else the first that fits, and are never obsolete: set_policies "succeeds" without
     slotting one. `short` lists the (slot, kind) left empty for lack of a card."""
     obsolete = obsolete or set()
     assign = {i: card for i, _, card in slots if card}
     used, short = set(assign.values()), []
-    rank = {p: n for n, p in enumerate(plan.POLICY_PREF)}
     for i, kind, card in slots:
         pool = [p for cat, cards in avail.items() if kind == "Wildcard" or cat == kind for p in cards
                 if p not in used and p not in obsolete]
-        if card and free and card not in obsolete and kind != "Wildcard":
-            # while the change is free, a card the plan ranks higher replaces this one (wildcards keep
-            # the player's pick): refilling only empty slots left Serfdom out for turns after Feudalism
-            better = [p for p in pool if rank.get(p, 999) < rank.get(card, 999)]
-            if better:
-                assign[i] = min(better, key=lambda p: rank[p])
-                used.discard(card)
-                used.add(assign[i])
-            continue
         if card and not (free and card in obsolete):
             continue
         if pool:
