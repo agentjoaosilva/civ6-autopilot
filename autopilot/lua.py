@@ -127,8 +127,9 @@ FRONTIER = ('local v=PlayersVisibility[Game.GetLocalPlayer()]; for i=0,Map.GetPl
             'print("FR|"..q:GetX().."|"..q:GetY()); break end end end end')
 
 # revealed water tiles next to unrevealed tiles: where an exploring ship still finds something
+# polar ice is water a ship can't enter: a Caravel kept steering for it and never moved
 FRONTIER_SEA = ('local v=PlayersVisibility[Game.GetLocalPlayer()]; for i=0,Map.GetPlotCount()-1 do '
-                'local p=Map.GetPlotByIndex(i); if p:IsWater() and v:IsRevealed(p:GetX(),p:GetY()) then '
+                'local p=Map.GetPlotByIndex(i); if p:IsWater() and not p:IsImpassable() and v:IsRevealed(p:GetX(),p:GetY()) then '
                 'for _,q in ipairs(Map.GetAdjacentPlots(p:GetX(),p:GetY())) do if q and '
                 'not v:IsRevealed(q:GetX(),q:GetY()) then print("FR|"..p:GetX().."|"..p:GetY()); break end end end end')
 
