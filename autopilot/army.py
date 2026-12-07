@@ -8,7 +8,7 @@ import re
 import sys
 
 from . import client, config, core, gamedata, lua, parse, plan
-from .core import act, hexdist, neighbors, now_at, pos, warn
+from .core import R, act, hexdist, neighbors, now_at, pos, warn
 from .gamedata import is_civilian, is_siege
 
 CIVILIANS = ("UNIT_SETTLER", "UNIT_BUILDER")  # the civilians a military unit can capture
@@ -43,6 +43,10 @@ def do_military(units, threats):
                     f"scout {u['id']} flees -> {home}")
             continue
         if u["type"] == "UNIT_SCOUT" and u["mv"] >= u["mmax"]:
+            last = R.mem.setdefault("scout_at", {}).get(str(u["id"]))
+            R.mem["scout_at"][str(u["id"])] = list(pos(u))
+            if last == list(pos(u)) and scout_frontier(u, foes):
+                continue
             act("unit_action", {"unit_id": u["id"], "action": "automate"}, f"scout {u['id']} explores")
         if u["promo"]:
             m = re.search(r"\((PROMOTION_\w+)\)", client.call("get_unit_promotions", {"unit_id": u["id"]}))
@@ -58,6 +62,20 @@ def do_military(units, threats):
         if (u["rs"] > 0 or (t["hp"] <= 35 and u["hp"] >= 50)) and melee_safe(u, t["x"], t["y"]):
             act("unit_action", {"unit_id": u["id"], "action": "attack", "target_x": t["x"], "target_y": t["y"]},
                 f"{u['name']} attacks {t['type'][5:]}({t['x']},{t['y']})")
+
+
+def scout_frontier(u, foes):
+    """A scout that auto-explore left where it was (it stops at closed borders, so civs stayed unmet)
+    walks to the nearest revealed land tile next to unrevealed land, away from hostiles."""
+    out = client.lua(lua.FRONTIER, "frontier", locked=True)
+    tiles = [(int(a), int(b)) for a, b in re.findall(r"FR\|(\d+)\|(\d+)", out)]
+    tiles = [t for t in tiles if t != pos(u) and core.nearest_dist(t, foes) > plan.DANGER]
+    if not tiles:
+        return False
+    t = min(tiles, key=lambda t: hexdist(pos(u), t))
+    act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
+        f"scout {u['id']} -> frontier {t}")
+    return True
 
 
 def do_captures(units, threats, form):

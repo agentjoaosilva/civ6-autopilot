@@ -788,6 +788,16 @@ reset(dry=True)
 army.do_military([scout], [])
 check("scout: with no hostile near it explores", R.did == ["scout 7 explores"], R.did)
 
+reset(dry=True, mem={"scout_at": {"7": [24, 26]}})
+CANNED["lua:frontier"] = "FR|24|26\nFR|20|27\nFR|26|21"
+army.do_military([scout], [])
+check("scout: one auto-explore left in place walks to the nearest frontier tile",
+      R.did == ["scout 7 -> frontier (26, 21)"] or R.did == ["scout 7 -> frontier (20, 27)"], R.did)
+reset(dry=True, mem={"scout_at": {"7": [24, 26]}})
+CANNED["lua:frontier"] = ""
+army.do_military([scout], [])
+check("scout: with no frontier left it keeps auto-exploring", R.did == ["scout 7 explores"], R.did)
+
 core.units = lambda: [{"id": 9, "x": 35, "y": 36}]
 core.camps = lambda: [(36, 31)]
 reset(dry=False)
