@@ -24,7 +24,14 @@ for a in "$@"; do set -- $a
   IFS='|' read -r _ h rs cs dist <<< "$hp"
   if [ "$rs" = 0 ] && [ "$h" -lt "$MIN" ]; then
     if [ -n "$RALLY" ]; then set -- $1 $RALLY
-      echo "$1 falls back ($h HP): $("$CIV" unit_action "{\"unit_id\":$1,\"action\":\"move\",\"target_x\":$2,\"target_y\":$3}" | tail -1 | cut -c1-60)"
+      # the rally tile is often taken by another unit of the same class: then a tile next to it
+      for d in "0 0" "1 0" "-1 0" "0 1" "0 -1" "1 1" "-1 1" "1 -1" "-1 -1"; do set -- $1 $2 $3 $d
+        o=$("$CIV" unit_action "{\"unit_id\":$1,\"action\":\"move\",\"target_x\":$(( $2 + $4 )),\"target_y\":$(( $3 + $5 ))}" | tail -1)
+        set -- $1 $2 $3
+        case "$o" in *STACKING*|*BLOCKED*|*IMPASSABLE*) continue;; esac
+        break
+      done
+      echo "$1 falls back ($h HP): $(echo "$o" | cut -c1-60)"
     else echo "$1 holds: $h HP"; fi
     continue
   fi
