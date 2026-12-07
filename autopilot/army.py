@@ -43,10 +43,8 @@ def do_military(units, threats):
                     f"scout {u['id']} flees -> {home}")
             continue
         if u["type"] == "UNIT_SCOUT" and u["mv"] >= u["mmax"]:
-            last = R.mem.setdefault("scout_at", {}).get(str(u["id"]))
-            R.mem["scout_at"][str(u["id"])] = list(pos(u))
-            if last == list(pos(u)) and scout_frontier(u, foes):
-                continue
+            if scout_frontier(u, foes):
+                continue  # auto-explore fails often (closed borders, idle scouts): it is only the fallback
             act("unit_action", {"unit_id": u["id"], "action": "automate"}, f"scout {u['id']} explores")
         if u["promo"]:
             m = re.search(r"\((PROMOTION_\w+)\)", client.call("get_unit_promotions", {"unit_id": u["id"]}))
@@ -65,8 +63,8 @@ def do_military(units, threats):
 
 
 def scout_frontier(u, foes):
-    """A scout that auto-explore left where it was (it stops at closed borders, so civs stayed unmet)
-    walks to the nearest revealed land tile next to unrevealed land, away from hostiles."""
+    """A scout walks to the nearest revealed land tile next to unrevealed land, away from hostiles. Auto-explore stopped at closed borders and left scouts idle for many turns
+    while civs stayed unmet."""
     out = client.lua(lua.FRONTIER, "frontier", locked=True)
     tiles = [(int(a), int(b)) for a, b in re.findall(r"FR\|(\d+)\|(\d+)", out)]
     tiles = [t for t in tiles if t != pos(u) and core.nearest_dist(t, foes) > plan.DANGER]
