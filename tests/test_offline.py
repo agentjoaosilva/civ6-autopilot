@@ -870,5 +870,10 @@ check("perf: calls charged to their phase", rec["phases"]["army"][1] == 4 and re
 check("perf: record written", os.path.exists(perf.PERF_FILE) and json.loads(open(perf.PERF_FILE).read())["turn"] == 7)
 check("perf: one-line summary", perf.brief(rec).startswith("autopilot "), perf.brief(rec))
 
+check("army: a move that went nowhere is not progress",
+      not army.moved("MOVING_TO|27,2|from:28,5|now_at:28,5|BLOCKED", (28, 5))
+      and army.moved("MOVING_TO|27,2|from:28,5|now_at:27,4|moved", (28, 5))
+      and not army.moved("Error: unreachable", (28, 5)) and army.moved("DRY", (28, 5)))
+
 print(f"\n{'ALL PASSED' if not FAILED else f'{len(FAILED)} FAILED: ' + ', '.join(FAILED)}")
 sys.exit(1 if FAILED else 0)

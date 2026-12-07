@@ -13,6 +13,7 @@ from .gamedata import is_civilian, is_siege
 
 CIVILIANS = ("UNIT_SETTLER", "UNIT_BUILDER")  # the civilians a military unit can capture
 EXPLORER_SHIPS = ("UNIT_CARAVEL",)          # ships that explore the ocean to meet every civ (playbook)
+FRONTIER_TRIES = 8                             # frontier tiles an explorer tries per turn before giving up
 CITY_RANGE = 2                                 # tiles a city center's ranged attack reaches
 
 
@@ -78,10 +79,19 @@ def scout_frontier(u, foes, code=None):
     tiles = [t for t in tiles if t != pos(u) and core.nearest_dist(t, foes) > plan.DANGER]
     if not tiles:
         return False
-    t = min(tiles, key=lambda t: hexdist(pos(u), t))
-    act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
-        f"{'ship' if sea else 'scout'} {u['id']} -> frontier {t}")
-    return True
+    # the nearest tile can be unreachable (polar ice, a lake, closed borders): a Caravel sat at the
+    # map's edge for turns. The next nearest are tried until a move gets somewhere.
+    for t in sorted(tiles, key=lambda t: hexdist(pos(u), t))[:FRONTIER_TRIES]:
+        out = act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
+                  f"{'ship' if sea else 'scout'} {u['id']} -> frontier {t}")
+        if moved(out, pos(u)):
+            return True
+    return False
+
+
+def moved(out, start):
+    """Whether a move result left the unit somewhere else (a dry run counts as moved)."""
+    return out == "DRY" or now_at(out) not in (None, start)
 
 
 def do_captures(units, threats, form):
