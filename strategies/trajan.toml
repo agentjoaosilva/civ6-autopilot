@@ -25,8 +25,10 @@ techs = [
     "TECH_METAL_CASTING", "TECH_MILITARY_SCIENCE", "TECH_ECONOMICS", "TECH_INDUSTRIALIZATION",
     "TECH_STEEL", "TECH_REPLACEABLE_PARTS", "TECH_COMBUSTION",
     # Giant Death Robots win the late wars: Robotics before the other Modern-era military techs, and
-    # Combined Arms before it, since Uranium (a Robot's resource) is only mined after Combined Arms
-    "TECH_COMBINED_ARMS", "TECH_ROBOTICS", "TECH_ADVANCED_FLIGHT", "TECH_ADVANCED_BALLISTICS", "TECH_COMPOSITES",
+    # Combined Arms before it, since Uranium (a Robot's resource) is only mined after Combined Arms.
+    # Advanced Power Cells gives Robots their siege laser: without it their shots barely scratch walls.
+    "TECH_COMBINED_ARMS", "TECH_ROBOTICS", "TECH_ADVANCED_POWER_CELLS",
+    "TECH_ADVANCED_FLIGHT", "TECH_ADVANCED_BALLISTICS", "TECH_COMPOSITES",
 ]
 # The first three are the Feudalism beeline (this plan's user rule): Foreign Trade and Political
 # Philosophy are on its path.
