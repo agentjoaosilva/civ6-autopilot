@@ -735,6 +735,8 @@ check("government: due once the plan's civic is known and the government is of a
           "Totalitarianism is done: switch to Fascism")
       and research.government_due("GOVERNMENT_FASCISM", {"CIVIC_TOTALITARIANISM"}) is None
       and research.government_due("GOVERNMENT_CHIEFDOM", set()) is None)
+check("government: a Future-era government is above every plan switch",
+      research.government_due("GOVERNMENT_SYNTHETIC_TECHNOCRACY", {"CIVIC_TOTALITARIANISM"}) is None)
 # ================================================================ policies: empty slots, obsolete cards
 
 CANNED["lua:policy state"] = "CHANGE|0|false\nOBS|POLICY_AGOGE|?"
