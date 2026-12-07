@@ -1,10 +1,10 @@
 #!/bin/bash
 # siege.sh X Y "id x y"... : every listed unit fires at (X,Y) if it can, else moves to its tile.
-# A melee unit below SIEGE_MIN_HP (default 50) holds instead of attacking (rule 13: never suicide a
-# unit): one at 55 HP attacked a city, fell to 16 and was lost.
+# A melee unit below SIEGE_MIN_HP (default 70) holds instead of attacking (rule 13: never suicide a
+# unit): one at 55 HP fell to 16, one at 51 to 18; a city hit costs about 30 HP.
 CIV="$(dirname "$0")/../civ"
 X=$1; Y=$2; shift 2
-MIN=${SIEGE_MIN_HP:-50}
+MIN=${SIEGE_MIN_HP:-70}
 for a in "$@"; do set -- $a
   hp=$("$CIV" run_lua "{\"code\":\"local u=UnitManager.GetUnit(Game.GetLocalPlayer(),$1) if u then print('HP|'..(u:GetMaxDamage()-u:GetDamage())..'|'..u:GetRangedCombat()) end\"}" 2>/dev/null | grep -oE 'HP\|[0-9]+\|[0-9]+')
   [ -z "$hp" ] && { echo "$1: gone"; continue; }
