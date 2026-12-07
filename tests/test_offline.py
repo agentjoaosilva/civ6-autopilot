@@ -854,6 +854,12 @@ core.overview = lambda: {"gold": 300}
 reset(dry=True)
 cities.swap_melee_garrison()
 check("garrison: ... never below the gold reserve", R.did == [], R.did)
+core.overview = lambda: {"gold": 700}
+reset(dry=True)
+R.mem["army"] = [41]
+cities.swap_melee_garrison()
+R.mem["army"] = []
+check("garrison: ... never a campaign's unit in a city it took", R.did == [], R.did)
 core.cities, core.units, core.overview, core.facts, core.production = _saved
 
 # ================================================================ perf
