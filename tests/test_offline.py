@@ -785,15 +785,16 @@ army.do_military([scout], [{"type": "BARBARIAN_HORSEMAN", "x": 24, "y": 27, "hp"
 check("scout: a hostile within 2 tiles sends it home, not exploring",
       R.did == ["scout 7 flees -> (35, 36)"], R.did)
 reset(dry=True)
+CANNED["lua:frontier"] = ""
 army.do_military([scout], [])
-check("scout: with no hostile near it explores", R.did == ["scout 7 explores"], R.did)
+check("scout: with no hostile near and no frontier it auto-explores", R.did == ["scout 7 explores"], R.did)
 
-reset(dry=True, mem={"scout_at": {"7": [24, 26]}})
+reset(dry=True)
 CANNED["lua:frontier"] = "FR|24|26\nFR|20|27\nFR|26|21"
 army.do_military([scout], [])
-check("scout: one auto-explore left in place walks to the nearest frontier tile",
+check("scout: it walks to the nearest frontier tile, not auto-explore",
       R.did == ["scout 7 -> frontier (26, 21)"] or R.did == ["scout 7 -> frontier (20, 27)"], R.did)
-reset(dry=True, mem={"scout_at": {"7": [24, 26]}})
+reset(dry=True)
 CANNED["lua:frontier"] = ""
 army.do_military([scout], [])
 check("scout: with no frontier left it keeps auto-exploring", R.did == ["scout 7 explores"], R.did)
