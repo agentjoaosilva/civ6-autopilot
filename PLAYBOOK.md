@@ -99,7 +99,7 @@ Game 2's camps pinned its settlers for 15+ turns, captured two settlers and the 
 - **Scouts flee, never engage** (user rule): a scout can't win a fight, and one left exploring next to a barbarian horseman was killed. The autopilot sends a scout home when a hostile is within 2 tiles.
 - **The first Trader goes only where barbarians aren't.** One sent past barbarians near the capital was plundered on its first turn, losing its 90 gold. The autopilot skips any route that passes within 2 tiles of a hostile unit or a revealed camp; while none is safe, a domestic route or waiting beats a lost Trader.
 - Clear every camp within about 8 tiles of the capital with a group of 3 before settlers head that way (rules 9 and 12).
-- **Meet every civ.** Keep a scout exploring (the autopilot rebuilds a lost one), and after Cartography send a Caravel to find the civs across the ocean. A civ we haven't met is missing from `get_victory_progress`. Game 2 met the eventual winner only near the end, and never met one civ at all.
+- **Meet every civ.** Keep a scout exploring (the autopilot rebuilds a lost one). **Don't rely on auto-explore** (user rule): it stops at closed borders and left two scouts idle for 20+ turns with four civs unmet. The autopilot walks scouts to the nearest unexplored edge of the map instead; a rival's closed borders may still need Open Borders, and after Cartography send a Caravel to find the civs across the ocean. A civ we haven't met is missing from `get_victory_progress`. Game 2 met the eventual winner only near the end, and never met one civ at all.
 
 ## Loyalty
 A city whose loyalty reaches 0 becomes a free city. Loyalty below 50 also cuts its yields (a new city near a rival's capital made 0 production and 0 culture).
