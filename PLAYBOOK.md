@@ -87,7 +87,7 @@ A strategy file may add user rules that hold only for its plan.
 - **Standby:** rule 10 keeps a unit in every city, so Retainers (+1 Amenity in garrisoned cities) is worth a slot until Mass Media makes it obsolete.
 - **Diplomacy auto-answers** (`END` checks every 2.5 s):
   - Greetings and statements: POSITIVE.
-  - Deals that ask for any of our resources: reject (rule 5). Pure gifts: accept.
+  - Deals that ask for any of our resources: reject (rule 5). Every other deal waits for the player: a peace deal reads as a gift (a Great Work and gold per turn for nothing), and accepting "gifts" ended two wars mid-siege.
   - Anything from a civ at war with us, and any peace offer, is left to the player. An automatic answer once signed a peace mid-siege, ending the war with no city taken.
   - Anything else is left to the player.
   - Never send end turn while diplomacy is pending. The game queues it and later ends an extra turn.
