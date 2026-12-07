@@ -166,6 +166,7 @@ Peace teleports every unit inside the other civ's borders back to our territory,
 - **After capturing a capital, expect an Emergency against us.** Its members get combat bonuses and may declare war (rule 17). Hold the new city and fight defensively until it ends.
 - **Barbarians help:** they raid the enemy's cities too. A city they have worn down falls to a single unit (rule 15).
 - **Siege:**
+  - **Keep up the pressure every turn** (user rule): losing a unit in a siege is normal, so never pull the whole army back because one unit is hurt. A siege that paused let the city heal, build walls mid-fight and bring in reinforcements. Only a unit about to die steps back, and a fresh one takes its tile.
   - Surround the city so it can't heal, break the walls with siege units, then take it with melee.
   - Focus fire on the weakest unit, and finish wounded units with melee.
 - **March as one group** (rule 12): siege, a melee screen and ranged units move together, each next to another. Move orders don't carry over to the next turn through civ-mcp: re-issue them every turn (`scripts/march.sh`). Reserve campaign units with `t 'ARMY + ids'` so the autopilot leaves them alone.
