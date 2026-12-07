@@ -456,11 +456,19 @@ reset(dry=False)
 CANNED["respond_to_trade"] = "OK"
 CANNED["respond_to_diplomacy"] = "OK"
 left = endturn.auto_answer(DIP)
-answers = [(t, a["other_player_id"], a.get("accept", a.get("response"))) for t, a in CALLS]
+answers = [(t, a["other_player_id"], a.get("accept", a.get("response"))) for t, a in CALLS if t.startswith("respond")]
 check("diplomacy: resources never sold, gifts taken, greetings answered",
       answers == [("respond_to_trade", 5, False), ("respond_to_trade", 3, True), ("respond_to_diplomacy", 1, "POSITIVE")],
       answers)
 check("diplomacy: a real trade-off is left to me", left and "player 8" in left, left)
+reset(dry=False)
+CANNED["lua:wars"] = "WAR|Poland"
+left = endturn.auto_answer("2 pending diplomacy session(s):\n  Poland — session 11, player 3\n"
+                           "    Make peace? Responses: POSITIVE, NEGATIVE\n  Norway — session 12, player 4\n"
+                           "    Deal: They offer: 30 gold, Peace Treaty\n")
+check("diplomacy: a civ at war and any peace offer are left to me, never answered",
+      not [t for t, _ in CALLS if t.startswith("respond")] and "player 3" in left and "player 4" in left, (CALLS, left))
+CANNED["lua:wars"] = ""
 
 reset(dry=False)
 CANNED["lua:facts"] = "FACTS|242|8|50|1|1340076639|0|-1|true|0|LEADER_TRAJAN|2"

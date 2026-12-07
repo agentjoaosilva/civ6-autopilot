@@ -56,11 +56,20 @@ def auto_answer(dip):
     resources is rejected (user rule 5: never sell resources); a gift is accepted. Returns the text of
     the sessions left for a decision, or None."""
     left = []
+    try:
+        at_war = set(core.wars())
+    except Exception:
+        at_war = set()
     for b in re.split(r"\n(?=\s+\S.*— session \d+, player \d+)", dip):
         m = SESSION_HEADER.search(b)
         if not m:
             continue  # the "N pending diplomacy session(s):" header
         pid = int(m.group(1))
+        if b.strip().split(" — ")[0] in at_war or re.search(r"peace", b, re.I):
+            # war and peace are the player's call: an automatic answer signed a peace in the middle
+            # of a siege, so the war ended without a city
+            left.append(b)
+            continue
         deal = re.search(r"Deal: (.*)", b)
         if deal and "Reason:" in b:
             # a statement carrying a stale copy of an already signed deal: answer the statement
