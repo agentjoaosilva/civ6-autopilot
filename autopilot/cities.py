@@ -262,9 +262,11 @@ def swap_melee_garrison():
     units = core.units()
     taken = {pos(u) for u in units}
     gold, reserve = core.overview()["gold"], gold_reserve(core.facts())
+    campaign = set(R.mem.get("army", []))
     for c in core.cities():
         here = [u for u in units if pos(u) == pos(c) and u["cs"] > 0 and not is_civilian(u["type"])]
-        if not here or any(u["type"] in ranged for u in here):
+        # a campaign's melee unit in a city it just took is the army's, not a garrison to swap out
+        if not here or any(u["type"] in ranged or u["id"] in campaign for u in here):
             continue
         opts = core.production(c["id"])
         buy = next(((n, opts[n]["buy"]) for n in gamedata.ranged() if n in opts and opts[n]["buy"]), None)
