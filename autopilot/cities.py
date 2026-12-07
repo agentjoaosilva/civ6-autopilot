@@ -250,6 +250,40 @@ def do_garrisons():
                 break
         else:
             warn(f"{c['name']} has no garrison")
+    swap_melee_garrison()
+
+
+def swap_melee_garrison():
+    """Rule 10: ranged inside the walls, melee beside them. One city a turn whose center holds only a melee
+    unit, with no free ranged unit to walk in: the melee unit steps beside the city and gold above the
+    reserve buys the best ranged unit there. A frontier city held by two Spearmen had no archer for many
+    turns, since a purchase was only made for an empty center."""
+    ranged = set(gamedata.ranged())
+    units = core.units()
+    taken = {pos(u) for u in units}
+    gold, reserve = core.overview()["gold"], gold_reserve(core.facts())
+    for c in core.cities():
+        here = [u for u in units if pos(u) == pos(c) and u["cs"] > 0 and not is_civilian(u["type"])]
+        if not here or any(u["type"] in ranged for u in here):
+            continue
+        opts = core.production(c["id"])
+        buy = next(((n, opts[n]["buy"]) for n in gamedata.ranged() if n in opts and opts[n]["buy"]), None)
+        if not buy or gold - buy[1] < reserve:
+            continue
+        free = [t for t in core.neighbors(pos(c)) if t not in taken]
+        if not free:
+            continue
+        mel = here[0]
+        for t in free:  # water or mountains refuse the move: try the next tile
+            out = act("unit_action", {"unit_id": mel["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
+                      f"{mel['name']} {mel['id']} steps out of {c['name']} for a ranged garrison")
+            if R.dry or core.now_at(out) == t:
+                break
+        else:
+            continue
+        act("purchase_item", {"city_id": c["id"], "item_type": "UNIT", "item_name": buy[0]},
+            f"garrison {c['name']}: buy {buy[0][5:]} (ranged inside, melee beside)")
+        return
 
 
 def do_upgrades(reserve):

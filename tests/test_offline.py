@@ -828,6 +828,24 @@ check("trade: the richer route past a camp is skipped for a safe one",
       [(a["target_x"], a["target_y"]) for a in sent] == [(28, 37)], sent)
 core.cities, core.units, core.camps = _saved
 
+_saved = core.cities, core.units, core.overview, core.facts, core.production
+RANGED = gamedata.ranged()[-1]
+core.cities = lambda: [{"id": 4, "name": "Arretium", "x": 28, "y": 33}]
+core.units = lambda: [{"id": 41, "name": "Spearman", "type": "UNIT_SPEARMAN", "x": 28, "y": 33, "cs": 25},
+                      {"id": 42, "name": "Spearman", "type": "UNIT_SPEARMAN", "x": 27, "y": 33, "cs": 25}]
+core.facts = lambda: {"era": 3, "speed": 50}
+core.production = lambda cid: {RANGED: {"kind": "Units", "cost": 180, "turns": 4, "buy": 360}}
+core.overview = lambda: {"gold": 700}
+reset(dry=True)
+cities.swap_melee_garrison()
+check("garrison: a melee-held center steps its unit out and buys a ranged one",
+      len(R.did) == 2 and "steps out of Arretium" in R.did[0] and RANGED[5:] in R.did[1], R.did)
+core.overview = lambda: {"gold": 300}
+reset(dry=True)
+cities.swap_melee_garrison()
+check("garrison: ... never below the gold reserve", R.did == [], R.did)
+core.cities, core.units, core.overview, core.facts, core.production = _saved
+
 # ================================================================ perf
 
 perf.start("auto")
