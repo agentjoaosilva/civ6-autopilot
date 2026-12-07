@@ -12,6 +12,7 @@ from .core import R, act, hexdist, neighbors, now_at, pos, warn
 from .gamedata import is_civilian, is_siege
 
 CIVILIANS = ("UNIT_SETTLER", "UNIT_BUILDER")  # the civilians a military unit can capture
+EXPLORER_SHIPS = ("UNIT_CARAVEL",)          # ships that explore the ocean to meet every civ (playbook)
 CITY_RANGE = 2                                 # tiles a city center's ranged attack reaches
 
 
@@ -42,6 +43,12 @@ def do_military(units, threats):
                 act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": home[0], "target_y": home[1]},
                     f"scout {u['id']} flees -> {home}")
             continue
+        if u["type"] in EXPLORER_SHIPS and u["mv"] > 0:
+            # a Caravel built to meet the civs overseas sat idle in port: it sails to the nearest
+            # unexplored water every turn
+            if not scout_frontier(u, foes, lua.FRONTIER_SEA):
+                warn(f"{u['name']} {u['id']}: no unexplored water left")
+            continue
         if u["type"] == "UNIT_SCOUT" and u["mv"] >= u["mmax"]:
             if scout_frontier(u, foes):
                 continue  # auto-explore fails often (closed borders, idle scouts): it is only the fallback
@@ -62,17 +69,18 @@ def do_military(units, threats):
                 f"{u['name']} attacks {t['type'][5:]}({t['x']},{t['y']})")
 
 
-def scout_frontier(u, foes):
+def scout_frontier(u, foes, code=None):
     """A scout walks to the nearest revealed land tile next to unrevealed land, away from hostiles. Auto-explore stopped at closed borders and left scouts idle for many turns
     while civs stayed unmet."""
-    out = client.lua(lua.FRONTIER, "frontier", locked=True)
+    sea = code is not None
+    out = client.lua(code or lua.FRONTIER, "frontier sea" if sea else "frontier", locked=True)
     tiles = [(int(a), int(b)) for a, b in re.findall(r"FR\|(\d+)\|(\d+)", out)]
     tiles = [t for t in tiles if t != pos(u) and core.nearest_dist(t, foes) > plan.DANGER]
     if not tiles:
         return False
     t = min(tiles, key=lambda t: hexdist(pos(u), t))
     act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
-        f"scout {u['id']} -> frontier {t}")
+        f"{'ship' if sea else 'scout'} {u['id']} -> frontier {t}")
     return True
 
 

@@ -126,6 +126,12 @@ FRONTIER = ('local v=PlayersVisibility[Game.GetLocalPlayer()]; for i=0,Map.GetPl
             'not q:IsImpassable() and v:IsRevealed(q:GetX(),q:GetY()) then '
             'print("FR|"..q:GetX().."|"..q:GetY()); break end end end end')
 
+# revealed water tiles next to unrevealed tiles: where an exploring ship still finds something
+FRONTIER_SEA = ('local v=PlayersVisibility[Game.GetLocalPlayer()]; for i=0,Map.GetPlotCount()-1 do '
+                'local p=Map.GetPlotByIndex(i); if p:IsWater() and v:IsRevealed(p:GetX(),p:GetY()) then '
+                'for _,q in ipairs(Map.GetAdjacentPlots(p:GetX(),p:GetY())) do if q and '
+                'not v:IsRevealed(q:GetX(),q:GetY()) then print("FR|"..p:GetX().."|"..p:GetY()); break end end end end')
+
 CAMPS = ('local c=GameInfo.Improvements["IMPROVEMENT_BARBARIAN_CAMP"].Index; local v=PlayersVisibility[Game.GetLocalPlayer()]; '
          'for i=0,Map.GetPlotCount()-1 do local p=Map.GetPlotByIndex(i); if p:GetImprovementType()==c and '
          'v:IsRevealed(p:GetX(),p:GetY()) then print("CAMP|"..p:GetX().."|"..p:GetY()) end end')
