@@ -84,7 +84,15 @@ def scout_frontier(u, foes, code=None):
     # tiles a full turn's move away come first: the nearest one, a tile or two off, left a Caravel
     # with most of its moves unused every turn
     far = lambda t: (hexdist(pos(u), t) < u["mv"], hexdist(pos(u), t))
-    for t in sorted(tiles, key=far)[:FRONTIER_TRIES]:
+    # a goal still on the frontier is kept: re-picking every turn bounced a scout between two
+    # tiles on opposite sides of the capital for 15 turns while civs stayed unmet
+    goals = R.mem.setdefault("explore_goal", {})
+    goal = tuple(goals.get(str(u["id"]), ()))
+    order = sorted(tiles, key=far)[:FRONTIER_TRIES]
+    if goal in tiles:
+        order = [goal] + [t for t in order if t != goal]
+    for t in order:
+        goals[str(u["id"])] = list(t)
         out = act("unit_action", {"unit_id": u["id"], "action": "move", "target_x": t[0], "target_y": t[1]},
                   f"{'ship' if sea else 'scout'} {u['id']} -> frontier {t}")
         if moved(out, pos(u)):

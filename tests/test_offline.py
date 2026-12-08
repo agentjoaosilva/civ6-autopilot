@@ -813,6 +813,13 @@ army.do_military([scout], [])
 check("scout: it walks to the nearest frontier tile, not auto-explore",
       R.did == ["scout 7 -> frontier (26, 21)"] or R.did == ["scout 7 -> frontier (20, 27)"], R.did)
 reset(dry=True)
+R.mem["explore_goal"] = {"7": [20, 27]}
+CANNED["lua:frontier"] = "FR|24|26\nFR|20|27\nFR|26|21"
+army.do_military([scout], [])
+check("scout: it keeps last turn's frontier goal instead of bouncing to another",
+      R.did == ["scout 7 -> frontier (20, 27)"], R.did)
+R.mem.pop("explore_goal", None)
+reset(dry=True)
 CANNED["lua:frontier"] = ""
 army.do_military([scout], [])
 check("scout: with no frontier left it keeps auto-exploring", R.did == ["scout 7 explores"], R.did)
